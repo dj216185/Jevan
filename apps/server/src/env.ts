@@ -118,6 +118,8 @@ const RawEnvSchema = z.object({
 
   /** Firebase Admin credentials. Missing -> auth degrades while anonymous use keeps working. */
   GOOGLE_APPLICATION_CREDENTIALS: optionalString,
+  /** Base64-encoded Firebase service-account JSON for serverless hosts. */
+  FIREBASE_SERVICE_ACCOUNT_BASE64: optionalString,
   FIREBASE_PROJECT_ID: optionalString,
   /** Firebase session-cookie settings. */
   AUTH_COOKIE_NAME: z.string().default("jevan_auth"),

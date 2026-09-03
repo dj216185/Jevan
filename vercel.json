@@ -1,0 +1,22 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+    "installCommand": "pnpm install --frozen-lockfile --prod=false",
+  "buildCommand": "pnpm --filter @jevan/shared build && pnpm --filter @jevan/web build",
+  "outputDirectory": "apps/web/dist",
+  "functions": {
+    "api/index.ts": {
+      "maxDuration": 300
+    }
+  },
+  "rewrites": [
+      {
+        "source": "/api/:path*",
+        "destination": "/api/index?__path=:path"
+      },
+    {
+      "source": "/:path*",
+      "destination": "/index.html"
+    }
+  ]
+}

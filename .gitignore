@@ -9,6 +9,7 @@ coverage/
 .onnx-cache/
 .shares/
 .firebase/
+.vercel/
 *.log
 firebase-debug.log*
 

@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { applicationDefault, getApps, initializeApp, type App } from "firebase-admin/app";
+import { applicationDefault, cert, getApps, initializeApp, type App, type ServiceAccount } from "firebase-admin/app";
 import { getAuth, type DecodedIdToken, type UserRecord } from "firebase-admin/auth";
 import { getFirestore, Timestamp } from "firebase-admin/firestore";
 import type { AccountProfile, PublicUser } from "@jevan/shared";
@@ -26,8 +26,12 @@ function firebaseApp(): App {
     throw new FirebaseAuthError("AUTH_UNCONFIGURED", "Firebase is not configured on this server.");
   }
   try {
+    const encoded = env.FIREBASE_SERVICE_ACCOUNT_BASE64;
+    const credential = encoded === null
+      ? applicationDefault()
+      : cert(JSON.parse(Buffer.from(encoded, "base64").toString("utf8")) as ServiceAccount);
     app = getApps()[0] ?? initializeApp({
-      credential: applicationDefault(),
+      credential,
       projectId: env.FIREBASE_PROJECT_ID,
     });
     lastError = null;
