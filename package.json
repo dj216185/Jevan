@@ -1,0 +1,23 @@
+{
+  "name": "jevan",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@9.12.3",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @jevan/shared build && pnpm -r --parallel --stream dev",
+    "dev:server": "pnpm --filter @jevan/server dev",
+    "dev:web": "pnpm --filter @jevan/web dev",
+    "build": "pnpm --filter @jevan/shared build && pnpm --filter @jevan/web build && pnpm --filter @jevan/server build",
+    "start": "pnpm --filter @jevan/server start",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "pnpm -r lint",
+    "clean": "pnpm -r exec rm -rf dist node_modules/.cache && rm -rf node_modules"
+  },
+  "devDependencies": {
+    "typescript": "5.6.3"
+  }
+}

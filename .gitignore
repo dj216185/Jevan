@@ -1,0 +1,41 @@
+# Dependencies and build output
+node_modules/
+dist/
+coverage/
+.vite/
+*.tsbuildinfo
+
+# Runtime caches and generated data
+.onnx-cache/
+.shares/
+.firebase/
+*.log
+firebase-debug.log*
+
+# Local environment and credentials
+.env
+.env.*
+!.env.example
+.secrets/
+secrets/
+*firebase-adminsdk*.json
+firebase-admin.json
+*service-account*.json
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Local agent/editor state and visual-audit output
+.commandcode/
+.codex/
+.impeccable/screenshots/
+.vscode/
+.idea/
+apps/server/.llm-probe/
+apps/server/.probe-tmp/
+
+# Operating-system files
+.DS_Store
+Thumbs.db
+Desktop.ini

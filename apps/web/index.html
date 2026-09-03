@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <!--
+      Mobile browser chrome matches the page, so the app doesn't sit in a
+      mismatched bar. Two entries, one per scheme — a single theme-color would be
+      wrong in one of the two modes.
+    -->
+    <meta name="theme-color" content="#FFFCF6" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#2B241E" media="(prefers-color-scheme: dark)" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta
+      name="description"
+      content="Jevan — a warm, unhurried companion for reading the Bhagavad Gita. Tell him what you're carrying; every answer traces to a verse you can read for yourself."
+    />
+    <title>Jevan · the Bhagavad Gita, in conversation</title>
+
+    <!--
+      Theme is applied before first paint so a dark-mode reader never gets a
+      flash of parchment. Kept inline and tiny on purpose.
+    -->
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem("jevan.theme");
+          var dark =
+            stored === "dark" ||
+            (stored !== "light" &&
+              window.matchMedia("(prefers-color-scheme: dark)").matches);
+          document.documentElement.dataset.theme = dark ? "dark" : "light";
+        } catch (_) {
+          /* private mode — light is a fine default */
+        }
+        try {
+          var lang = localStorage.getItem("jevan.lang");
+          if (lang === "en" || lang === "hi") {
+            document.documentElement.lang = lang;
+            document.documentElement.dataset.lang = lang;
+          }
+        } catch (_) {
+          /* private mode — English is a fine default */
+        }
+      })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Spectral:ital,wght@0,400;0,500;0,600;1,400&family=Noto+Serif+Devanagari:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>
+      Jevan needs JavaScript to stream answers. The verses themselves are
+      available without it at /api/verse/2.47.
+    </noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "composite": true,
+    "noEmit": false,
+    "emitDeclarationOnly": true,
+    "outDir": "./.tsbuild",
+    "types": ["node"],
+    "lib": ["ES2022"]
+  },
+  "include": ["vite.config.ts", "tailwind.config.ts"]
+}
