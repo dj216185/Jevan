@@ -370,9 +370,34 @@ export async function searchHybrid(
       with_payload: true,
       filter: layerFilter("verse"),
     });
+    reachable = true;
+    lastError = null;
     return toVerseHits(res.points as ScoredPoint[], "fused");
-  } catch (err) {
-    return fail(err);
+  } catch (hybridError) {
+    // Qdrant Cloud can accept the sparse-inference probe at boot yet reject a
+    // document query when it is nested inside an RRF prefetch. Retrieval should
+    // degrade to the already-valid dense vector instead of losing the entire
+    // answer (and a 400 validation response is not evidence that Qdrant is
+    // unreachable).
+    log.warn("hybrid query rejected; retrying dense-only", {
+      sparseArmMode: armMode,
+      error: hybridError instanceof Error ? hybridError.message : String(hybridError),
+    });
+    try {
+      const dense = await client.query(COLLECTION, {
+        query: embed.vector,
+        using: embed.vectorName,
+        limit,
+        params: EXACT,
+        with_payload: true,
+        filter: layerFilter("verse"),
+      });
+      reachable = true;
+      lastError = null;
+      return toVerseHits(dense.points as ScoredPoint[], "dense");
+    } catch (denseError) {
+      return fail(denseError);
+    }
   }
 }
 
