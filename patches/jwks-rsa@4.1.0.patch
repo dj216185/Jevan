@@ -1,0 +1,19 @@
+diff --git a/src/utils.js b/src/utils.js
+index ef3ffb56cda03d2f02d655c55ad14ad983223273..29d2ff777332519b607003fc2b9cd6d3bddd8d09 100644
+--- a/src/utils.js
++++ b/src/utils.js
+@@ -1,4 +1,3 @@
+-const jose = require('jose');
+ const JwksError = require('./errors/JwksError');
+ 
+ function resolveAlg(jwk) {
+@@ -33,6 +32,9 @@ function resolveAlg(jwk) {
+ }
+ 
+ async function retrieveSigningKeys(jwks) {
++  // jose v6 is ESM-only. Loading it asynchronously keeps this CommonJS package
++  // compatible with runtimes (including Vercel) that reject require(ESM).
++  const jose = await import('jose');
+   const results = [];
+ 
+   jwks = jwks
