@@ -1,5 +1,29 @@
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
+
+const DIRNAME = path.dirname(fileURLToPath(import.meta.url));
+
+function syncRootDistPlugin() {
+  return {
+    name: "sync-root-dist",
+    closeBundle() {
+      const rootDist = path.resolve(DIRNAME, "../../dist");
+      const localDist = path.resolve(DIRNAME, "dist");
+      if (fs.existsSync(localDist)) {
+        try {
+          fs.mkdirSync(rootDist, { recursive: true });
+          fs.cpSync(localDist, rootDist, { recursive: true });
+          console.log(`[vite] Auto-synced build to root dist: ${rootDist}`);
+        } catch (err) {
+          console.warn(`[vite] Could not sync to root dist: ${err}`);
+        }
+      }
+    },
+  };
+}
 
 /**
  * Dev and prod are both same-origin, on purpose.
@@ -14,7 +38,7 @@ const SERVER_PORT = Number(process.env["PORT"] ?? 8787);
 export default defineConfig(({ command }) => ({
   // Firebase's public web configuration lives in the monorepo-root .env.
   envDir: "../..",
-  plugins: [react()],
+  plugins: [react(), syncRootDistPlugin()],
   server: {
     port: 5173,
     proxy: {
