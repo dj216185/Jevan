@@ -4,6 +4,17 @@ import { warmEmbedders } from "../apps/server/dist/services/embed.js";
 import { firebaseBoot } from "../apps/server/dist/services/firebase.js";
 import { qdrantBoot } from "../apps/server/dist/services/qdrant.js";
 
+// google-gax leaves credential failures as floating promise rejections that
+// escape every await chain. On a long-lived dev server that is survivable; in a
+// serverless instance an unhandled rejection terminates the whole function
+// (FUNCTION_INVOCATION_FAILED), so log it and keep the instance alive.
+process.on("unhandledRejection", (reason) => {
+  console.error(
+    "unhandledRejection:",
+    reason instanceof Error ? (reason.stack ?? reason.message) : String(reason),
+  );
+});
+
 // A long-lived Node process runs these before it starts listening. Vercel does
 // not execute the server entry point, so each warm function instance performs
 // the same initialization once and reuses the settled promise thereafter.
