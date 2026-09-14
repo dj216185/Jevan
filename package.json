@@ -11,7 +11,7 @@
     "dev": "pnpm --filter @jevan/shared build && pnpm -r --parallel --stream dev",
     "dev:server": "pnpm --filter @jevan/server dev",
     "dev:web": "pnpm --filter @jevan/web dev",
-    "build": "pnpm --filter @jevan/shared build && pnpm --filter @jevan/web build && pnpm --filter @jevan/server build && node -e \"fs.cpSync('apps/web/dist','dist',{recursive:true})\"",
+    "build": "pnpm --filter @jevan/shared build && pnpm --filter @jevan/web build && pnpm --filter @jevan/server build && node -e \"const fs=require('fs'); if (!fs.existsSync('dist/index.html') && fs.existsSync('apps/web/dist/index.html')) fs.cpSync('apps/web/dist','dist',{recursive:true});\"",
     "start": "pnpm --filter @jevan/server start",
     "typecheck": "pnpm -r typecheck",
     "lint": "pnpm -r lint",
