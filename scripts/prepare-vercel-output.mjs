@@ -1,8 +1,10 @@
 import { cp, rm, stat } from "node:fs/promises";
-import { resolve } from "node:path";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const source = resolve("apps/web/dist");
-const destination = resolve("dist");
+const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const source = resolve(repositoryRoot, "apps/web/dist");
+const destination = resolve(process.cwd(), "dist");
 
 try {
   await stat(source);
