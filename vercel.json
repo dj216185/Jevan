@@ -2,8 +2,8 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
   "installCommand": "pnpm install --frozen-lockfile --prod=false",
-  "buildCommand": "pnpm --filter @jevan/shared build && pnpm --filter @jevan/web build",
-  "outputDirectory": "apps/web/dist",
+  "buildCommand": "pnpm --filter @jevan/shared build && pnpm --filter @jevan/web build && node scripts/prepare-vercel-output.mjs",
+  "outputDirectory": "dist",
   "functions": {
     "api/index.ts": {
       "maxDuration": 300
