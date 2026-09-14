@@ -21,7 +21,7 @@ import {
 
    `sources` MUST be emitted before the first `delta`. The verse cards are on
    screen animating in while the prose is still arriving. Nobody waits for a
-   finished answer to see what Jevan is reading.
+   finished answer to see what Jeewan is reading.
    ══════════════════════════════════════════════════════════════════════ */
 
 export const StageSchema = z.enum([

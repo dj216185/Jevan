@@ -82,7 +82,7 @@ export const VerseSchema = z.object({
   /** Devanagari. Rendered with lang="sa" for correct shaping. */
   devanagari: z.string(),
   transliteration: z.string(),
-  /** Primary English translation. Quoted verbatim when Jevan quotes. */
+  /** Primary English translation. Quoted verbatim when Jeewan quotes. */
   translation: z.string(),
   wordMeanings: z.array(WordMeaningSchema),
   translationsAlt: z.array(TranslationAltSchema),
@@ -163,7 +163,7 @@ export const RoleSchema = z.enum(["user", "assistant"]);
 export type Role = z.infer<typeof RoleSchema>;
 
 /** The conversation language — drives the model's replies and the UI copy. */
-export const LanguageSchema = z.enum(["en", "hi"]);
+export const LanguageSchema = z.enum(["en", "hi", "ta", "te", "ml"]);
 export type Language = z.infer<typeof LanguageSchema>;
 
 /** A citation the model emitted, validated against the retrieved set. */

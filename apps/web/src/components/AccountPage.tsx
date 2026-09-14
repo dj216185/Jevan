@@ -2,12 +2,13 @@ import { useCallback, useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { profileHasContent, type UserProfile } from "@jevan/shared";
 import type { ApiRequestError } from "../lib/rpc.js";
-import { getMe, login, register, updateAccountProfile } from "../lib/rpc.js";
+import { getMe, login, loginWithGoogle, register, updateAccountProfile } from "../lib/rpc.js";
 import { useJevan } from "../lib/store.js";
 import { hasSeenStory } from "../lib/profile.js";
 import { navigateTo } from "../lib/navigate.js";
 import { useT } from "../i18n/index.js";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion.js";
+import { GoogleLogo } from "@phosphor-icons/react";
 
 const inputBase =
   "min-h-12 w-full rounded-lg border border-[rgb(var(--rule))] bg-[rgb(var(--surface-raised))] px-3.5 py-2.5 " +
@@ -20,7 +21,7 @@ type Mode = "login" | "register";
  *
  * Logged out: a Sign in / Create account form. Logged in: who you are, the
  * profile saved to the account (shown inline), the onboarding entry point, and
- * Log out. A first-time sign-up is routed into the onboarding flow so Jevan
+ * Log out. A first-time sign-up is routed into the onboarding flow so Jeewan
  * always has a profile to work with.
  */
 export function AccountPage(): JSX.Element {
@@ -69,6 +70,8 @@ export function AccountPage(): JSX.Element {
       if (code === "EMAIL_TAKEN") return t("account.errorTaken");
       if (code === "INVALID_CREDENTIALS") return t("account.errorInvalid");
       if (code === "DB_UNCONFIGURED" || code === "AUTH_UNCONFIGURED") return t("account.errorDb");
+      if (code === "POPUP_BLOCKED") return t("account.errorGooglePopup");
+      if (code === "GOOGLE_UNAVAILABLE") return t("account.errorGoogleUnavailable");
       return t("account.errorGeneric");
     },
     [t],
@@ -98,7 +101,7 @@ export function AccountPage(): JSX.Element {
         return;
       }
       if (mode === "register") {
-        // First sign-up always runs the onboarding flow so Jevan has a profile.
+        // First sign-up always runs the onboarding flow so Jeewan has a profile.
         // Start from a clean slate (no anonymous leftovers), then navigate
         // WITHOUT a reload — a reload wipes the store's onboardingOpen flag.
         resetProfile();
@@ -126,6 +129,28 @@ export function AccountPage(): JSX.Element {
     return true;
   };
 
+  const submitGoogle = async (): Promise<void> => {
+    if (busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await loginWithGoogle();
+      setAuthUser(res.user);
+      if (res.isNewUser) {
+        resetProfile();
+        if (onboardingAfterRegister()) return;
+        openOnboarding();
+        navigateTo("/");
+        return;
+      }
+      if (returnToChat) navigateTo("/");
+    } catch (err) {
+      if ((err as ApiRequestError | undefined)?.code !== "AUTH_CANCELLED") setError(errorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   // The profile to display: what's saved to the account wins for the summary.
   const shown = accountProfile ?? profile;
   const hasProfile = profileHasContent(shown);
@@ -137,7 +162,7 @@ export function AccountPage(): JSX.Element {
       <div className="mx-auto flex min-h-dvh w-full max-w-[40rem] flex-col px-5 py-5 sm:px-8 sm:py-10">
         <header className="flex min-h-16 items-center justify-between">
           <a href="/" className="inline-flex min-h-11 items-center font-serif text-[1.2rem] text-[rgb(var(--ink))] hover:text-[rgb(var(--accent-deep))]">
-            Jevan
+            {t("brand.name")}
           </a>
           <a
             href="/"
@@ -293,6 +318,22 @@ export function AccountPage(): JSX.Element {
                 >
                   {t("account.register")}
                 </button>
+              </div>
+
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => void submitGoogle()}
+                className="flex min-h-12 w-full items-center justify-center gap-3 rounded-lg border border-[rgb(var(--rule-strong))] bg-[rgb(var(--surface-raised))] px-4 font-medium text-[rgb(var(--ink))] transition-[background-color,border-color] hover:border-[rgb(var(--ink)/0.28)] hover:bg-[rgb(var(--surface-sunken)/0.58)] disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <GoogleLogo size={21} weight="bold" aria-hidden="true" />
+                {busy ? t("misc.loading") : t("account.google")}
+              </button>
+
+              <div className="my-5 flex items-center gap-3 text-xs text-[rgb(var(--ink-faint))]" aria-hidden="true">
+                <span className="h-px flex-1 bg-[rgb(var(--rule))]" />
+                <span>{t("account.orEmail")}</span>
+                <span className="h-px flex-1 bg-[rgb(var(--rule))]" />
               </div>
 
               <form

@@ -31,7 +31,7 @@ export type ChatTurn = z.infer<typeof ChatTurnSchema>;
 
 export const ChatRequestSchema = z.object({
   sessionId: z.string().min(8).max(128),
-  message: z.string().min(1, "Ask Jevan something.").max(2000),
+  message: z.string().min(1, "Ask Jeewan something.").max(2000),
   /**
    * Client-generated turn id. The server buffers this turn's events under it so
    * Last-Event-ID resume and GET /api/chat/:turnId/stream can find them.

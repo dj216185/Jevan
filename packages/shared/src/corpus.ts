@@ -117,7 +117,7 @@ export const STORY_SPINE: readonly Omit<StoryBeat, "body">[] = [
 /* ─────────────────────────── memory management ─────────────────────────── */
 
 /**
- * What Jevan remembers, shown to the reader in plain language and deletable
+ * What Jeewan remembers, shown to the reader in plain language and deletable
  * item by item. Anything the app retains about a person should be visible to
  * that person; a memory they cannot see or delete is a memory they did not
  * agree to.

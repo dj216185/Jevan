@@ -31,6 +31,7 @@ firebase-admin.json
 .commandcode/
 .codex/
 .impeccable/screenshots/
+.impeccable/review/
 .vscode/
 .idea/
 apps/server/.llm-probe/

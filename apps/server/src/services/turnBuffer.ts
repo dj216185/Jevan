@@ -17,7 +17,7 @@ import { log } from "../logger.js";
  * tunnel on the train, a backgrounded mobile tab — all resume instead of losing
  * the answer.
  *
- * An in-memory TTL/LRU is deliberately sufficient here: Jevan runs as a single
+ * An in-memory TTL/LRU is deliberately sufficient here: Jeewan runs as a single
  * Node process, and a buffered turn is worthless once the process that produced
  * it is gone. THIS MODULE IS THE SEAM where Redis (or any shared log) would go
  * for a multi-instance deployment — the four functions below are the entire

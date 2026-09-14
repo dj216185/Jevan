@@ -95,7 +95,14 @@ export function useSpeechRecognition(opts: {
     const Ctor = window.SpeechRecognition ?? window.webkitSpeechRecognition;
     if (Ctor === undefined) return null;
     const rec = new Ctor();
-    rec.lang = lang === "hi" ? "hi-IN" : "en-IN";
+    const recognitionLocales: Record<Language, string> = {
+      en: "en-IN",
+      hi: "hi-IN",
+      ta: "ta-IN",
+      te: "te-IN",
+      ml: "ml-IN",
+    };
+    rec.lang = recognitionLocales[lang];
     rec.interimResults = true;
     rec.maxAlternatives = 1;
     return rec;

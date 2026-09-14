@@ -77,7 +77,7 @@ export function Composer(): JSX.Element {
   const overLimit = remaining < 0;
 
   return (
-    <div className="sticky bottom-0 z-10 bg-gradient-to-t from-[rgb(var(--surface))] via-[rgb(var(--surface))] to-transparent pb-[max(.75rem,env(safe-area-inset-bottom))] pt-5 sm:pb-[max(1rem,env(safe-area-inset-bottom))] sm:pt-6">
+    <div className="composer-dock sticky bottom-0 z-10 pb-[max(.75rem,env(safe-area-inset-bottom))] pt-5 sm:pb-[max(1rem,env(safe-area-inset-bottom))] sm:pt-6">
       <form
         className="column px-3 sm:px-4"
         onSubmit={(e) => {
@@ -85,7 +85,7 @@ export function Composer(): JSX.Element {
           submit();
         }}
       >
-        <div className="flex items-end gap-1.5 rounded-2xl border border-[rgb(var(--rule))] bg-[rgb(var(--surface-raised))] p-2 shadow-card transition-[border-color,box-shadow] focus-within:border-[rgb(var(--accent)/0.5)] focus-within:shadow-lift sm:gap-2 sm:px-3">
+        <div className="composer-box flex items-end gap-1.5 rounded-2xl border border-[rgb(var(--rule))] bg-[rgb(var(--surface-raised))] p-2 transition-[border-color,box-shadow] focus-within:border-[rgb(var(--accent)/0.58)] sm:gap-2 sm:px-3">
           <textarea
             ref={textarea}
             value={text}

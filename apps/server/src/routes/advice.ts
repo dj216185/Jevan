@@ -108,7 +108,7 @@ export const adviceRoutes = new Hono().post(
         {
           error: {
             code: "BAD_REQUEST",
-            message: "Complete the eight questions first so Jevan has something to go on.",
+            message: "Complete the eight questions first so Jeewan has something to go on.",
             recoverable: false,
           },
         } as ApiError,
@@ -151,7 +151,7 @@ export const adviceRoutes = new Hono().post(
           {
             error: {
               code: "LLM_FAILED",
-              message: "Jevan could not respond just now. Please try again.",
+              message: "Jeewan could not respond just now. Please try again.",
               recoverable: true,
             },
           } as ApiError,
@@ -180,7 +180,7 @@ export const adviceRoutes = new Hono().post(
             message:
               code === "QDRANT_UNREACHABLE"
                 ? "The verse library is unreachable at the moment. Please try again."
-                : "Jevan could not read your request just now. Please try again.",
+                : "Jeewan could not read your request just now. Please try again.",
             recoverable: true,
           },
         } as ApiError,
@@ -239,8 +239,8 @@ export const adviceRoutes = new Hono().post(
             code,
             message:
               code === "LLM_RATE_LIMITED"
-                ? "Jevan has hit the model provider's rate limit. Please try again shortly."
-                : "Jevan lost the thread while answering. Please try again.",
+                ? "Jeewan has hit the model provider's rate limit. Please try again shortly."
+                : "Jeewan lost the thread while answering. Please try again.",
             recoverable: true,
           },
         } as ApiError,

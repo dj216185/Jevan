@@ -1,4 +1,6 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { readJourney, writeJourney } from "../lib/journey.js";
+import { localizeIndicCard } from "../i18n/onboarding.js";
 import {
   ONBOARDING_CARDS,
   type Language,
@@ -10,6 +12,9 @@ import { useT } from "../i18n/index.js";
 import { useJevan } from "../lib/store.js";
 import { CardShell } from "./onboarding/CardShell.js";
 import { CardInput } from "./onboarding/CardInputs.js";
+import { startBackgroundScore, stopBackgroundScore } from "../lib/backgroundScore.js";
+import { AmbientFlute } from "./onboarding/AmbientFlute.js";
+import { LanguagePicker } from "./LanguagePicker.js";
 
 /**
  * The eight-card onboarding.
@@ -23,9 +28,14 @@ export function Onboarding(): JSX.Element {
   const profile = useJevan((s) => s.profile);
   const setProfileField = useJevan((s) => s.setProfileField);
   const completeOnboarding = useJevan((s) => s.completeOnboarding);
+  useEffect(() => {
+    void startBackgroundScore();
+    return () => stopBackgroundScore();
+  }, []);
 
-  const [step, setStep] = useState(0);
-  const [done, setDone] = useState(false);
+  const [step, setStep] = useState(() => Math.min(readJourney().stage === "onboarding" ? readJourney().page : 0, ONBOARDING_CARDS.length - 1));
+  const [done, setDone] = useState(() => readJourney().stage === "onboarding" && readJourney().page === ONBOARDING_CARDS.length);
+  useEffect(() => { writeJourney({ stage: "onboarding", page: done ? ONBOARDING_CARDS.length : step }); }, [step, done]);
 
   const total = ONBOARDING_CARDS.length;
   const card = localizeCard(ONBOARDING_CARDS[step], lang);
@@ -36,12 +46,12 @@ export function Onboarding(): JSX.Element {
   };
 
   if (done) {
-    return <Summary onFinish={() => completeOnboarding(false)} />;
+    return <Summary onFinish={() => completeOnboarding(false)} onEdit={() => { setDone(false); setStep(0); }} />;
   }
 
   if (card === undefined) {
     // Unreachable against the authored list, but a total function beats a crash.
-    return <Summary onFinish={() => completeOnboarding(false)} />;
+    return <Summary onFinish={() => completeOnboarding(false)} onEdit={() => { setDone(false); setStep(0); }} />;
   }
 
   const value = readField(profile, card.field);
@@ -157,7 +167,7 @@ const HINDI_CARDS: Record<
   }
 > = {
   name: {
-    question: "जेवन आपको क्या कहकर बुलाए?",
+    question: "जीवन आपको क्या कहकर बुलाए?",
     subtitle: "केवल आपसे बात करने के लिए। छोड़ दें तो वह दोबारा नहीं पूछेगा।",
     payoff: "वह आपसे बात करेगा, किसी स्क्रीन से नहीं।",
     placeholder: "आपका नाम",
@@ -171,7 +181,7 @@ const HINDI_CARDS: Record<
   weighing: {
     question: "क्या इन दिनों आप पर कोई बोझ है?",
     subtitle:
-      "केवल अगर आप चाहें। आप जो लिखते हैं वह उत्तर देने के अलावा आपके ब्राउज़र से बाहर नहीं जाता — हमारी ओर से कभी संग्रहीत नहीं होता।",
+      "केवल अगर आप चाहें। पहचान बताने वाली या संवेदनशील जानकारी साझा किए बिना भी स्थिति बता सकते हैं।",
     payoff: "वह इसे ध्यान में रखेगा, बिना बिन-बुलाए उठाए।",
     placeholder: "कोई फ़ैसला, कोई हानि, कोई कर्तव्य जो आपने नहीं चुना…",
   },
@@ -244,7 +254,8 @@ export function localizeCard(
   card: OnboardingCard | undefined,
   lang: Language,
 ): OnboardingCard | undefined {
-  if (card === undefined || lang === "en") return card;
+  if (card === undefined) return card;
+  if (lang !== "hi") return localizeIndicCard(card, lang);
   const hi = HINDI_CARDS[card.field];
   if (hi === undefined) return card;
   const localized: OnboardingCard = {
@@ -265,32 +276,40 @@ export function localizeCard(
 
 /* ───────────────────────────── the summary ──────────────────────────── */
 
-/** What Jevan now knows, in prose. A table here would feel like a receipt. */
-function Summary({ onFinish }: { onFinish: () => void }): JSX.Element {
+/** What Jeewan now knows, in prose. A table here would feel like a receipt. */
+function Summary({ onFinish, onEdit }: { onFinish: () => void; onEdit: () => void }): JSX.Element {
   const t = useT();
   const profile = useJevan((s) => s.profile);
-  const openOnboardingAgain = useJevan((s) => s.openOnboarding);
   const setMemoryOpen = useJevan((s) => s.setMemoryOpen);
+  const lang = useJevan((s) => s.lang);
 
   const lines = useMemo(() => {
     const out: string[] = [];
-    if (profile.name.length > 0) out.push(`He'll call you ${profile.name}.`);
-    if (profile.broughtYou.length > 0) out.push(`You came here because: ${profile.broughtYou}`);
-    if (profile.stance !== null) out.push(`You read this ${stanceLine(profile.stance)}.`);
-    if (profile.wants.length > 0) out.push(`You're after ${profile.wants.join(", ")}.`);
-    if (profile.season !== null) out.push(`You're in a season of ${profile.season.replace(/-/g, " ")}.`);
-    if (profile.duties.length > 0) out.push(`People who depend on you: ${profile.duties.join(", ")}.`);
-    if (profile.familiarity !== null) out.push(`Your history with the text: ${profile.familiarity}.`);
-    // `weighing` is deliberately NOT echoed back here. Reciting someone's grief
-    // to them as a confirmation screen is exactly the wrong note, and Jevan is
-    // instructed never to raise it unprompted either.
+    for (const source of ONBOARDING_CARDS) {
+      if (source.field === "weighing") continue;
+      const card = localizeCard(source, lang);
+      if (!card) continue;
+      const value = readField(profile, card.field);
+      if (!hasValue(value)) continue;
+      const values = Array.isArray(value) ? value : [value];
+      const answer = values.map(v => card.options?.find(o => o.value === v)?.label ?? String(v)).join(", ");
+      out.push(card.question + " " + answer);
+    }
     if (profile.weighing.length > 0) out.push(t("onboarding.holdQuietly"));
     return out;
-  }, [profile, t]);
+  }, [profile, lang, t]);
 
   return (
-    <div className="warm-panel flex min-h-dvh items-center justify-center px-5 py-14">
-      <div className="w-full max-w-[34rem]">
+    <div className="manuscript-room flex min-h-dvh flex-col items-center justify-center relative pt-12 pb-8">
+      <header className="manuscript-header fixed top-0 left-0 right-0 z-10">
+        <a href="/home" className="jevan-wordmark">{t("brand.name")}.</a>
+        <span className="manuscript-eyebrow">✧</span>
+        <div className="onboarding-sound-language">
+          <AmbientFlute />
+          <LanguagePicker compact />
+        </div>
+      </header>
+      <div className="summary-folio my-auto">
         <h2 className="font-serif text-[1.6rem] text-[rgb(var(--ink))]">
           {profile.name.length > 0
             ? t("onboarding.thankYouName", { name: profile.name })
@@ -323,7 +342,7 @@ function Summary({ onFinish }: { onFinish: () => void }): JSX.Element {
           </button>
           <button
             type="button"
-            onClick={openOnboardingAgain}
+            onClick={onEdit}
             className="rounded px-2 py-1 text-sm text-[rgb(var(--ink-muted))] underline underline-offset-4 hover:text-[rgb(var(--ink))]"
           >
             {t("onboarding.changeAnswer")}
@@ -342,21 +361,4 @@ function Summary({ onFinish }: { onFinish: () => void }): JSX.Element {
       </div>
     </div>
   );
-}
-
-function stanceLine(stance: NonNullable<UserProfile["stance"]>): string {
-  switch (stance) {
-    case "devotee":
-      return "as scripture";
-    case "seeker":
-      return "as a seeker";
-    case "sceptic":
-      return "as philosophy";
-    case "student":
-      return "as a student";
-    case "scholar":
-      return "as a scholar";
-    default:
-      return "in your own way";
-  }
 }

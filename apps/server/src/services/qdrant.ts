@@ -33,7 +33,7 @@ import type { EmbedResult } from "./embed.js";
 /** The library is unreachable. The UI shows this message verbatim. */
 export class QdrantUnreachableError extends Error {
   constructor(cause?: unknown) {
-    super("Jevan cannot reach the library right now.");
+    super("Jeewan cannot reach the library right now.");
     this.name = "QdrantUnreachableError";
     if (cause !== undefined) this.cause = cause;
   }

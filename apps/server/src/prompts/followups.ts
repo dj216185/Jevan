@@ -30,7 +30,7 @@ const MAX_FOLLOWUPS = 3;
 
 /** Enough of each translation to suggest a question; not enough to bloat the prompt. */
 const MAX_VERSE_SNIPPET_CHARS = 140;
-/** Jevan's answer, clipped: the opening carries what he committed to. */
+/** Jeewan's answer, clipped: the opening carries what he committed to. */
 const MAX_ANSWER_CHARS = 1500;
 
 function clip(text: string, max: number): string {
@@ -90,7 +90,7 @@ export function buildFollowupMessages(args: {
   const parts: string[] = [
     `They asked: ${clip(question, 400)}`,
     "",
-    `Jevan answered: ${clip(answer, MAX_ANSWER_CHARS)}`,
+    `Jeewan answered: ${clip(answer, MAX_ANSWER_CHARS)}`,
   ];
 
   if (verseLines.length > 0) {
@@ -104,18 +104,24 @@ export function buildFollowupMessages(args: {
     parts.push("", `Speaking in these passages: ${speakers.join(", ")}.`);
   }
   if (result.weak) {
-    // A weak retrieval means Jevan just admitted he may have the wrong passage.
+    // A weak retrieval means Jeewan just admitted he may have the wrong passage.
     // Questions that presume the match was right compound the error.
     parts.push(
       "",
-      "The match was weak and Jevan said so. Ask things that would help find the right passage, rather than things that assume this was it.",
+      "The match was weak and Jeewan said so. Ask things that would help find the right passage, rather than things that assume this was it.",
     );
   }
 
-  const system =
-    language === "hi"
-      ? `${SYSTEM}\n\nWrite the suggestions as natural Hindi questions in Devanagari, as an Indian Hindi reader would actually ask them. Compose them in Hindi; do not translate the English examples or their word order. Use “आप” only when it is natural, avoid formal textbook Hindi, and keep English out unless the reader used an English term that is genuinely useful.`
-      : SYSTEM;
+  const languageBrief = {
+    hi: "natural Hindi in Devanagari",
+    ta: "natural present-day Tamil in Tamil script",
+    te: "natural present-day Telugu in Telugu script",
+    ml: "natural present-day Malayalam in Malayalam script",
+  } as const;
+  const target = language === "en" ? null : languageBrief[language];
+  const system = target === null
+    ? SYSTEM
+    : `${SYSTEM}\n\nWrite the suggestions as ${target}, as an Indian reader would actually ask them. Compose directly in that language; do not translate the English examples or their word order. Avoid formal textbook phrasing and keep English out unless the reader used an English term that is genuinely useful.`;
 
   return [
     { role: "system", content: system },

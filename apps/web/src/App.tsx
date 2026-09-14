@@ -23,6 +23,9 @@ import { Onboarding } from "./components/Onboarding.js";
 import { OpeningStory } from "./components/OpeningStory.js";
 import { SharedConversationView } from "./components/SharedConversationView.js";
 import { VerseRail } from "./components/VerseRail.js";
+import { RathWheel } from "./components/RathWheel.js";
+import { LanguageModal } from "./components/LanguageModal.js";
+import { hasChosenLanguage } from "./lib/lang.js";
 
 /**
  * Three routes, still no router dependency. "/s/<id>" is a shared
@@ -53,6 +56,7 @@ export function App(): JSX.Element {
   const onboardingOpen = useJevan((s) => s.onboardingOpen);
   const landingOpen = useJevan((s) => s.landingOpen);
   const { shareId, advice, account, landing } = useRoute();
+  const [showLanguageModal, setShowLanguageModal] = useState(() => !hasChosenLanguage());
   useHotkeys();
   useTheme();
 
@@ -77,64 +81,74 @@ export function App(): JSX.Element {
     navigateTo("/home");
   }, [firstRunAllowed, landingOpen, landing, account]);
 
-  // The standalone marketing landing page — its own chrome, no chat overlays.
-  // During the first-run journey the store holds landingOpen, so the landing
-  // page renders on ANY path — no flash of chat, no redirect loop.
-  if (landing || (firstRunAllowed && landingOpen)) {
+  const renderView = (): JSX.Element => {
+    // The standalone marketing landing page — its own chrome, no chat overlays.
+    // During the first-run journey the store holds landingOpen, so the landing
+    // page renders on ANY path — no flash of chat, no redirect loop.
+    if (landing || (firstRunAllowed && landingOpen && !account && !advice)) {
+      return (
+        <Suspense fallback={<div className="min-h-dvh bg-[rgb(var(--surface))]" />}>
+          <LandingPage />
+        </Suspense>
+      );
+    }
+
+    // The standalone account page renders its own chrome, exactly like /advice.
+    if (account) return <AccountPage />;
+
+    // The standalone advice page. It renders its own chrome and never shows the
+    // chat overlays (or the first-run story/onboarding) — those belong to the
+    // conversation surface.
+    if (advice) return <AdvicePage />;
+
+    // Onboarding wins over the opening story: a fresh sign-up routes straight
+    // into the questions, and the story can still show afterwards.
+    if (firstRunAllowed && onboardingOpen) return <Onboarding />;
+    if (firstRunAllowed && storyOpen) return <OpeningStory />;
+
     return (
-      <Suspense fallback={<div className="min-h-dvh bg-[rgb(var(--surface))]" />}>
-        <LandingPage />
-      </Suspense>
+      <div className="chat-shell flex h-dvh flex-col">
+        <RathWheel />
+        <a
+          href="#main-content"
+          className="sr-only-live focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded focus:bg-[rgb(var(--surface-raised))] focus:px-3 focus:py-2"
+        >
+          Skip to the conversation
+        </a>
+
+        <Header />
+
+        {shareId !== null ? (
+          <SharedConversationView id={shareId} />
+        ) : (
+          // A CSS grid that collapses at lg, rather than JS breakpoints — the rail
+          // simply stops existing on narrow screens and ChatStream renders the
+          // cards inline instead.
+          <div className="chat-layout grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[minmax(0,1fr)_22rem]">
+            <div className="chat-main flex min-h-0 flex-col">
+              {messages.length === 0 ? <EmptyState /> : <ChatStream />}
+              <FollowUpChips />
+              <ErrorNotice />
+              <Composer />
+            </div>
+            <div className="verse-rail-shell hidden min-h-0 border-l border-[rgb(var(--rule))] lg:block">
+              <VerseRail />
+            </div>
+          </div>
+        )}
+
+        <ChapterNav />
+        <CommandPalette />
+        <MemoryPanel />
+        <DebugPanel />
+      </div>
     );
-  }
-
-  // The standalone account page renders its own chrome, exactly like /advice.
-  if (account) return <AccountPage />;
-
-  // The standalone advice page. It renders its own chrome and never shows the
-  // chat overlays (or the first-run story/onboarding) — those belong to the
-  // conversation surface.
-  if (advice) return <AdvicePage />;
-
-  // Onboarding wins over the opening story: a fresh sign-up routes straight
-  // into the questions, and the story can still show afterwards.
-  if (firstRunAllowed && onboardingOpen) return <Onboarding />;
-  if (firstRunAllowed && storyOpen) return <OpeningStory />;
+  };
 
   return (
-    <div className="flex h-dvh flex-col">
-      <a
-        href="#main-content"
-        className="sr-only-live focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded focus:bg-[rgb(var(--surface-raised))] focus:px-3 focus:py-2"
-      >
-        Skip to the conversation
-      </a>
-
-      <Header />
-
-      {shareId !== null ? (
-        <SharedConversationView id={shareId} />
-      ) : (
-        // A CSS grid that collapses at lg, rather than JS breakpoints — the rail
-        // simply stops existing on narrow screens and ChatStream renders the
-        // cards inline instead.
-        <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[minmax(0,1fr)_22rem]">
-          <div className="flex min-h-0 flex-col">
-            {messages.length === 0 ? <EmptyState /> : <ChatStream />}
-            <FollowUpChips />
-            <ErrorNotice />
-            <Composer />
-          </div>
-          <div className="hidden min-h-0 border-l border-[rgb(var(--rule))] lg:block">
-            <VerseRail />
-          </div>
-        </div>
-      )}
-
-      <ChapterNav />
-      <CommandPalette />
-      <MemoryPanel />
-      <DebugPanel />
-    </div>
+    <>
+      {renderView()}
+      {showLanguageModal && <LanguageModal onClose={() => setShowLanguageModal(false)} />}
+    </>
   );
 }

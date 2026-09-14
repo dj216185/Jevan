@@ -17,7 +17,7 @@ export function ShareButton(): JSX.Element {
     try {
       const firstUser = messages.find((m) => m.role === "user");
       const res = await createShare({
-        title: firstUser?.content.slice(0, 120) ?? "A conversation with Jevan",
+        title: firstUser?.content.slice(0, 120) ?? "A conversation with Jeewan",
         messages,
       });
       const absolute = `${window.location.origin}${res.url}`;

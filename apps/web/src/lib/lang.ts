@@ -28,3 +28,22 @@ export function writeLang(lang: Language): void {
     /* private mode — the language still applies for this session */
   }
 }
+
+export const LANG_CHOSEN_KEY = "jevan.lang.chosen";
+
+export function hasChosenLanguage(): boolean {
+  try {
+    return localStorage.getItem(LANG_CHOSEN_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+export function markLanguageChosen(): void {
+  try {
+    localStorage.setItem(LANG_CHOSEN_KEY, "1");
+  } catch {
+    /* private mode */
+  }
+}
+

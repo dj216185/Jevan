@@ -44,12 +44,12 @@ const RECONNECT_BACKOFF_MS: readonly number[] = [400, 900, 2000, 4000];
 const RECONNECT_EXHAUSTED: { code: ErrorCode; message: string } = {
   code: "INTERNAL",
   message:
-    "The connection dropped and this answer could not be resumed. Ask again and Jevan will pick up where you left off.",
+    "The connection dropped and this answer could not be resumed. Ask again and Jeewan will pick up where you left off.",
 };
 
 const STREAM_UNREADABLE: { code: ErrorCode; message: string } = {
   code: "INTERNAL",
-  message: "Jevan's server accepted the question but sent no answer stream.",
+  message: "Jeewan's server accepted the question but sent no answer stream.",
 };
 
 /** Mutable position within one logical turn, carried across reconnects. */

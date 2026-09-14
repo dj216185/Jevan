@@ -2,14 +2,15 @@ import type { Context, MiddlewareHandler } from "hono";
 import type { ApiError } from "@jevan/shared";
 import { env } from "../env.js";
 import { LRU } from "../lib/lru.js";
+import { getClientIp } from "../lib/ip.js";
 
 /**
- * Per-session fixed-window rate limiting, bounded by an LRU so a flood of
- * distinct session ids cannot exhaust memory.
+ * Fixed-window rate limiting bounded by an LRU so a flood of distinct clients
+ * cannot exhaust memory.
  *
- * Deliberately generous: speculative retrieval fires while the reader is still
- * typing, so a limit tuned for "one request per question" would throttle the
- * feature that makes the app feel fast.
+ * For chat and auth routes, rate limiting is strictly keyed to the client IP
+ * so that header rotation (e.g. forging random x-session-id headers) cannot bypass
+ * the 12 req/min chat protection.
  */
 
 interface Window {
@@ -17,14 +18,19 @@ interface Window {
   resetAt: number;
 }
 
-const buckets = new LRU<string, Window>(5000);
+const buckets = new LRU<string, Window>(10000);
 
-function clientKey(c: Context): string {
+function clientKey(c: Context, kind: "chat" | "general" | "auth"): string {
+  const ip = getClientIp(c);
+  // Chat and auth routes must always meter strictly by IP:
+  if (kind === "chat" || kind === "auth") {
+    return `ip:${ip}`;
+  }
   const session = c.req.header("x-session-id");
-  if (session !== undefined && session.length > 0) return `s:${session}`;
-  const forwarded = c.req.header("x-forwarded-for");
-  const ip = forwarded?.split(",")[0]?.trim();
-  return `ip:${ip ?? c.req.header("x-real-ip") ?? "unknown"}`;
+  if (session !== undefined && session.length > 0) {
+    return `ip:${ip}:s:${session}`;
+  }
+  return `ip:${ip}`;
 }
 
 export function rateLimit(kind: "chat" | "general" | "auth"): MiddlewareHandler {
@@ -37,7 +43,7 @@ export function rateLimit(kind: "chat" | "general" | "auth"): MiddlewareHandler 
   const windowMs = env.RATE_LIMIT_WINDOW_MS;
 
   return async (c, next) => {
-    const key = `${kind}:${clientKey(c)}`;
+    const key = `${kind}:${clientKey(c, kind)}`;
     const nowMs = Date.now();
     const existing = buckets.get(key);
 
@@ -51,7 +57,7 @@ export function rateLimit(kind: "chat" | "general" | "auth"): MiddlewareHandler 
       const body: ApiError = {
         error: {
           code: "RATE_LIMITED",
-          message: "You're going a little fast for Jevan. Give it a moment.",
+          message: "You're going a little fast for Jeewan. Give it a moment.",
           recoverable: true,
         },
       };

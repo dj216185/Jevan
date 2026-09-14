@@ -137,6 +137,18 @@ const RawEnvSchema = z.object({
   MEMORY_RETENTION_DAYS: int(180),
   CARE_DEFAULT_REGION: z.string().default("IN"),
 
+  /** ElevenLabs is server-only: never expose this through a VITE_ variable. */
+  ELEVENLABS_API_KEY: optionalString,
+  /** George, the premade voice used in ElevenLabs' API quickstart. */
+  ELEVENLABS_VOICE_ID: z.string().default("JBFqnCBsd6RMkjVDRZzb"),
+  ELEVENLABS_FALLBACK_VOICE_ID: z.string().default("JBFqnCBsd6RMkjVDRZzb"),
+  ELEVENLABS_MODEL_ID: z.string().default("eleven_v3"),
+
+  /** Sarvam AI Indic TTS: preferred over ElevenLabs for Indian languages. */
+  SARVAM_API_KEY: optionalString,
+  SARVAM_MODEL_ID: z.string().default("bulbul:v3"),
+  SARVAM_SPEAKER: z.string().default("aditya"),
+
   JEVAN_WEAK_SEMANTIC: optionalString,
   JEVAN_WEAK_THEMATIC: optionalString,
   JEVAN_WEAK_SPEAKER: optionalString,

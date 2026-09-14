@@ -16,6 +16,7 @@ import { adviceRoutes } from "./routes/advice.js";
 import { searchRoutes } from "./routes/search.js";
 import { shareRoutes } from "./routes/share.js";
 import { speculateRoutes } from "./routes/speculate.js";
+import { speechRoutes } from "./routes/speech.js";
 import { verseRoutes } from "./routes/verse.js";
 import { LlmRateLimitedError, LlmUnconfiguredError } from "./services/llm.js";
 import { QdrantUnreachableError } from "./services/qdrant.js";
@@ -43,6 +44,7 @@ const api = new Hono()
   .use("/corpus/*", rateLimit("general"))
   .use("/memory/*", rateLimit("general"))
   .use("/advice/*", rateLimit("general"))
+  .use("/speech/*", rateLimit("general"))
   .use("/auth/*", rateLimit("auth"))
   .use("/access/*", rateLimit("auth"))
   // Chaining is a SINGLE expression on purpose: Hono infers the RPC type from
@@ -52,6 +54,7 @@ const api = new Hono()
   .route("/access", accessRoutes)
   .route("/chat", chatRoutes)
   .route("/advice", adviceRoutes)
+  .route("/speech", speechRoutes)
   .route("/verse", verseRoutes)
   .route("/chapter", chapterRoutes)
   .route("/chapters", chaptersRoutes)
@@ -66,8 +69,10 @@ const api = new Hono()
 /** The frontend does hc<AppType>("/api"), so this is the shape it compiles against. */
 export type AppType = typeof api;
 
+import { redactSecrets } from "./lib/redact.js";
+
 function errorBody(code: string, message: string, recoverable: boolean): ApiError {
-  return { error: { code, message, recoverable } };
+  return { error: { code, message: redactSecrets(message), recoverable } };
 }
 
 export const app = new Hono()
@@ -107,22 +112,27 @@ export const app = new Hono()
       return c.json(
         errorBody(
           "EMBED_FAILED",
-          "Jevan could not read your question just now. Please try again.",
+          "Jeewan could not read your question just now. Please try again.",
           true,
         ),
         503,
       );
     }
 
+    const sanitizedError = redactSecrets(err instanceof Error ? (err.stack ?? err.message) : String(err));
     log.error("unhandled error", {
       path: c.req.path,
-      error: err instanceof Error ? (err.stack ?? err.message) : String(err),
+      error: sanitizedError,
     });
-    // Never leak a stack trace to a client in production.
+    // Never leak stack traces or secret keys to clients in any environment.
+    const clientMessage =
+      env.NODE_ENV === "production"
+        ? "Something went wrong on Jeewan's side."
+        : redactSecrets(err instanceof Error ? err.message : String(err));
     return c.json(
       errorBody(
         "INTERNAL",
-        env.NODE_ENV === "production" ? "Something went wrong on Jevan's side." : String(err),
+        clientMessage,
         true,
       ),
       500,

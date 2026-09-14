@@ -4,7 +4,7 @@ import { selectCitedVerses, useJevan } from "../lib/store.js";
 import { VerseCard } from "./VerseCard.js";
 
 /**
- * The right rail: what Jevan is reading, in full.
+ * The right rail: what Jeewan is reading, in full.
  *
  * These cards land on the `sources` event, which the server emits BEFORE the
  * first token of prose. That ordering is the intended feel, not a coincidence —
@@ -36,13 +36,13 @@ export function VerseRail(): JSX.Element {
 
       {weak && ordered.length > 0 ? (
         <p className="rounded border border-[rgb(var(--rule))] bg-[rgb(var(--surface-sunken))] px-3 py-2 text-xs text-[rgb(var(--ink-muted))]">
-          These may not be the right passages — the match was weak. Jevan says so in his answer too.
+          These may not be the right passages — the match was weak. Jeewan says so in his answer too.
         </p>
       ) : null}
 
       {ordered.length === 0 ? (
         <p className="text-sm text-[rgb(var(--ink-faint))]">
-          Verses will appear here as Jevan reads them.
+          Verses will appear here as Jeewan reads them.
         </p>
       ) : (
         ordered.map((verse, i) => (

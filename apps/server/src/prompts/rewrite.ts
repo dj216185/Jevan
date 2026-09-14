@@ -19,7 +19,7 @@ import type { LlmMessage } from "../services/llm.js";
  */
 
 /**
- * Assistant turns are Jevan's full answers and can run to a thousand tokens
+ * Assistant turns are Jeewan's full answers and can run to a thousand tokens
  * each. Only the referents matter for pronoun resolution — which verses and
  * names were on the table — and those appear early. Clipping keeps the fast
  * model's prompt small, which is the whole point of using it.
@@ -49,9 +49,9 @@ Rules:
 
 Output the rewritten query and nothing else.
 
-Example. Conversation: user asked about 2.47, then Jevan explained acting without attachment to results. Last message: "and the next verse?" Output: what does 2.48 say about equanimity in success and failure
+Example. Conversation: user asked about 2.47, then Jeewan explained acting without attachment to results. Last message: "and the next verse?" Output: what does 2.48 say about equanimity in success and failure
 
-Example. Conversation: Jevan described Arjuna's collapse at the start of chapter 1. Last message: "why did he do that" Output: why did Arjuna collapse and refuse to fight at the start of chapter 1
+Example. Conversation: Jeewan described Arjuna's collapse at the start of chapter 1. Last message: "why did he do that" Output: why did Arjuna collapse and refuse to fight at the start of chapter 1
 
 Example. Last message with no prior conversation: "what is karma yoga" Output: what is karma yoga`;
 
@@ -68,10 +68,10 @@ export function buildRewriteMessages(history: ChatTurn[], query: string): LlmMes
   const transcript = recent
     .map((turn) =>
       turn.role === "assistant"
-        ? `Jevan: ${clip(turn.content, MAX_ASSISTANT_CHARS)}`
+        ? `Jeewan: ${clip(turn.content, MAX_ASSISTANT_CHARS)}`
         : `User: ${clip(turn.content, MAX_USER_CHARS)}`,
     )
-    .filter((line) => !/^(?:Jevan|User): $/.test(line));
+    .filter((line) => !/^(?:Jeewan|User): $/.test(line));
 
   const conversation =
     transcript.length > 0 ? transcript.join("\n") : "(no earlier conversation)";

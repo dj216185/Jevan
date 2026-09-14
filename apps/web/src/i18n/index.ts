@@ -2,10 +2,13 @@ import type { Language } from "@jevan/shared";
 import { STRINGS, type I18nKey } from "./strings.js";
 import { t, useT } from "./t.js";
 
-/** Display labels for the language toggle button (the language you switch TO). */
+/** Native display labels used by the shared language picker. */
 export const LANG_LABELS: Record<Language, string> = {
-  en: "हिन्दी",
-  hi: "English",
+  en: "English",
+  hi: "हिन्दी",
+  ta: "தமிழ்",
+  te: "తెలుగు",
+  ml: "മലയാളം",
 };
 
 export { STRINGS, t, useT };

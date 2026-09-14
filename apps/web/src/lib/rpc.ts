@@ -179,7 +179,7 @@ export async function readApiError(res: Response): Promise<ApiRequestError> {
     const { code, message, recoverable } = parsed.data.error;
     return new ApiRequestError(message, { code, status: res.status, recoverable });
   }
-  return new ApiRequestError(`Jevan's server returned ${res.status}.`, {
+  return new ApiRequestError(`Jeewan's server returned ${res.status}.`, {
     code: fallbackCode(res.status),
     status: res.status,
     // A 5xx or a 429 is worth trying again; a 4xx means the request itself was
@@ -309,7 +309,7 @@ export async function getCorpusStory(): Promise<CorpusStoryResponse> {
   return res.json();
 }
 
-/** GET /api/memory — what Jevan currently remembers about this reader. */
+/** GET /api/memory — what Jeewan currently remembers about this reader. */
 export async function getMemory(): Promise<MemoryResponse> {
   const res = await client.memory.$get();
   if (!res.ok) throw await readApiError(res);
@@ -371,6 +371,15 @@ export async function login(input: { email: string; password: string }): Promise
   const res = await client.auth.session.$post({ json: { idToken } });
   if (!res.ok) throw await readApiError(res);
   return res.json();
+}
+
+/** Authenticate with Google and exchange the Firebase ID token for the same secure session cookie. */
+export async function loginWithGoogle(): Promise<AuthResponse & { isNewUser: boolean }> {
+  const { loginWithGoogleFirebase } = await import("./firebaseAuth.js");
+  const { idToken, isNewUser } = await loginWithGoogleFirebase();
+  const res = await client.auth.session.$post({ json: { idToken } });
+  if (!res.ok) throw await readApiError(res);
+  return { ...(await res.json()), isNewUser };
 }
 
 /** POST /api/auth/logout — clear the auth cookie. */

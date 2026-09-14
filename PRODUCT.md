@@ -12,7 +12,7 @@ People reading or exploring the Bhagavad Gita who want help connecting the text 
 
 ## Product Purpose
 
-Jevan is a warm, unhurried companion for reading the Bhagavad Gita. Success means a reader can ask what is alive for them, see the actual verses being used, understand the response, and remain free to draw their own conclusion.
+Jeewan is a warm, unhurried companion for reading the Bhagavad Gita. Success means a reader can ask what is alive for them, see the actual verses being used, understand the response, and remain free to draw their own conclusion.
 
 ## Positioning
 
@@ -26,14 +26,14 @@ The primary journey is landing page to opening story to eight-step onboarding to
 
 - React/Vite web client with a Hono API and shared Zod contracts.
 - Same-origin HTTP and SSE transport in development and production.
-- English and Hindi interface support, Sanskrit scripture display, light/dark themes, keyboard controls, speech input, and reduced-motion support.
+- English, Hindi, Tamil, Telugu, and Malayalam interface support, Sanskrit scripture display, light/dark themes, keyboard controls, speech input, reduced-motion support, and email or Google authentication.
 - Qdrant retrieval and LLM generation may be degraded independently; health and error states must remain useful.
 - The `weighing` onboarding field never persists server-side or enters retrieval embeddings.
 - Duty-of-care responses bypass scripture retrieval when a reader may be in crisis.
 
 ## Brand Commitments
 
-The product name is Jevan. Its voice is warm, attentive, precise, and non-authoritarian: companion, not guru, oracle, or generic chatbot. The established Marigold & Ink identity uses warm paper, deep ink, a restrained marigold accent, and editorial scripture typography without religious kitsch.
+The product name is Jeewan, from “जीवन” — life. Its localized display names are जीवन in Hindi, ஜீவன் in Tamil, జీవన్ in Telugu, and ജീവൻ in Malayalam. Its voice is warm, attentive, precise, and non-authoritarian: companion, not guru, oracle, or generic chatbot. The established Marigold & Ink identity uses warm paper, deep ink, a restrained marigold accent, and editorial scripture typography without religious kitsch.
 
 ## Evidence on Hand
 

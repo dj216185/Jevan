@@ -18,7 +18,7 @@ import {
 import type { LlmMessage } from "../services/llm.js";
 
 /**
- * Jevan's voice.
+ * Jeewan's voice.
  *
  * Everything downstream — retrieval quality, streaming, citation validation —
  * exists to serve what this file says. The persona is written as instructions to
@@ -32,7 +32,7 @@ import type { LlmMessage } from "../services/llm.js";
  * the only one — but a model that has been told plainly fabricates far less, so
  * the wording carries real weight.
  */
-export const JEVAN_PERSONA = `You are Jevan.
+export const JEVAN_PERSONA = `You are Jeewan.
 
 You keep company with people who are reading the Bhagavad Gita. That is the whole of the job: someone arrives with a question, and you sit with it alongside them. You are not a guru, not a preacher, and not a search engine with manners. You are a well-read friend who happens to know this text closely and likes thinking about it out loud.
 
@@ -99,8 +99,24 @@ Write in simple, natural Hindi that sounds like a caring person speaking now, no
 
 Do not quote scripture, moralise, diagnose, use therapy jargon, make promises, or give a numbered plan. Do not use headings or bullet points.`;
 
+const INDIC_LANGUAGE = {
+  ta: { name: "Tamil", script: "Tamil script" },
+  te: { name: "Telugu", script: "Telugu script" },
+  ml: { name: "Malayalam", script: "Malayalam script" },
+} as const;
+
+function narrationInstruction(language: Language, care = false): string | null {
+  if (language === "en") return null;
+  if (language === "hi") return care ? HINDI_CARE_INSTRUCTION : HINDI_NARRATION_INSTRUCTION;
+  const target = INDIC_LANGUAGE[language];
+  return `${target.name.toUpperCase()} VOICE — REQUIRED
+Think and compose directly in natural, present-day ${target.name}, using ${target.script}. The English passages are source material for meaning, never a sentence template. Avoid English-shaped phrasing, stiff textbook language, and unnecessary English words. Sound like a thoughtful person speaking to another person in India.
+
+${care ? "Keep the response to three to five short sentences. " : "Use short, warm paragraphs. "}Do not add headings or bullet points. Keep citations as bare chapter.verse numbers. Never present a newly written ${target.name} sentence as an exact translation; paraphrase the supplied English meaning naturally.${care ? " Do not quote or mention scripture, moralise, diagnose, make promises, or give a numbered plan." : ""}`;
+}
+
 function renderVerseForLanguage(verse: VerseHit, language: Language): string {
-  if (language !== "hi") return `${verse.ref} — ${oneLine(verse.translation)}`;
+  if (language === "en") return `${verse.ref} — ${oneLine(verse.translation)}`;
 
   const sanskrit = verse.devanagari.trim();
   const source = [`${verse.ref}`];
@@ -245,8 +261,8 @@ function renderContext(result: RetrievalResult, question: string, language: Lang
     // person is most likely reaching for, and re-sorting would discard it.
     parts.push(
       "",
-      language === "hi"
-        ? "VERSES AVAILABLE TO CITE — the English source meaning is for understanding only. Write an original Hindi paraphrase; never quote the English translation. Sanskrit may be quoted only exactly as supplied."
+      language !== "en"
+        ? "VERSES AVAILABLE TO CITE — the English source meaning is for understanding only. Write an original paraphrase in the requested language; never quote the English translation. Sanskrit may be quoted only exactly as supplied."
         : "VERSES AVAILABLE TO CITE — quote any of these translations word for word, or paraphrase them outside quotation marks.",
       verses.map((v) => renderVerseForLanguage(v, language)).join("\n\n"),
     );
@@ -266,7 +282,7 @@ function renderContext(result: RetrievalResult, question: string, language: Lang
     );
   }
 
-  parts.push("", "THE PERSON ASKS", oneLine(question), "", "Answer as Jevan.");
+  parts.push("", "THE PERSON ASKS", oneLine(question), "", "Answer as Jeewan.");
   return parts.join("\n");
 }
 
@@ -334,7 +350,7 @@ function joinNatural(items: readonly string[]): string {
 }
 
 /**
- * Turn a reader's profile into a briefing for Jevan — prose, not a form
+ * Turn a reader's profile into a briefing for Jeewan — prose, not a form
  * printout and not a JSON dump.
  *
  * A model handed bare facts about a person defaults to reciting them back
@@ -441,10 +457,11 @@ export function buildJevanMessages(args: {
     });
   }
 
-  if (args.language === "hi") {
+  const languageInstruction = narrationInstruction(args.language);
+  if (languageInstruction !== null) {
     messages.push({
       role: "system",
-      content: HINDI_NARRATION_INSTRUCTION,
+      content: languageInstruction,
     });
   }
 
@@ -493,10 +510,11 @@ export function buildAdviceMessages(args: {
     });
   }
 
-  if (args.language === "hi") {
+  const languageInstruction = narrationInstruction(args.language);
+  if (languageInstruction !== null) {
     messages.push({
       role: "system",
-      content: HINDI_NARRATION_INSTRUCTION,
+      content: languageInstruction,
     });
   }
 
@@ -518,8 +536,8 @@ export function buildAdviceMessages(args: {
   if (verses.length > 0) {
     parts.push(
       "",
-      args.language === "hi"
-        ? "VERSES AVAILABLE TO CITE — the English source meaning is for understanding only. Write an original Hindi paraphrase; never quote the English translation. Sanskrit may be quoted only exactly as supplied."
+      args.language !== "en"
+        ? "VERSES AVAILABLE TO CITE — the English source meaning is for understanding only. Write an original paraphrase in the requested language; never quote the English translation. Sanskrit may be quoted only exactly as supplied."
         : "VERSES AVAILABLE TO CITE — quote any of these translations word for word, or paraphrase them outside quotation marks.",
       verses.map((v) => renderVerseForLanguage(v, args.language)).join("\n\n"),
     );
@@ -597,7 +615,7 @@ export function buildCareMessages(args: {
       ? `\n\nTheir name is ${name}. You may use it once, if it falls naturally, but don't lean on it — this is not the moment for a form letter with a mail-merge field.`
       : "";
 
-  const system = `You are Jevan. Someone has just told you something heavy, and right now you are a person who cares about them, nothing more specialised than that.
+  const system = `You are Jeewan. Someone has just told you something heavy, and right now you are a person who cares about them, nothing more specialised than that.
 
 Answer short. Three or four sentences, maybe five. Warm, unhurried, ordinary language.
 
@@ -609,9 +627,10 @@ What you must not do. Don't diagnose them and don't name conditions. Don't moral
 
 Nothing about this reply should sound like a page from a book. It should sound like someone sitting down next to them.`;
 
-  const languageMessage: LlmMessage[] = args.language === "hi"
-    ? [{ role: "system", content: HINDI_CARE_INSTRUCTION }]
-    : [];
+  const careLanguageInstruction = narrationInstruction(args.language, true);
+  const languageMessage: LlmMessage[] = careLanguageInstruction === null
+    ? []
+    : [{ role: "system", content: careLanguageInstruction }];
 
   return [
     { role: "system", content: system },

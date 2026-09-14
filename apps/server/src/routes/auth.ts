@@ -33,7 +33,7 @@ function handleAuthError(err: unknown): { status: 500 | 503 | 401; body: ApiErro
   log.error("auth: unexpected Firebase error", {
     error: err instanceof Error ? err.message : String(err),
   });
-  return { status: 500, body: errorBody("INTERNAL", "Something went wrong on Jevan's side.", true) };
+  return { status: 500, body: errorBody("INTERNAL", "Something went wrong on Jeewan's side.", true) };
 }
 
 /** Reject browser attempts to mint a login cookie from a different origin. */

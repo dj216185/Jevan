@@ -18,13 +18,13 @@
   :root {
     color-scheme: light;
 
-    --surface: 255 252 246; /* #FFFCF6 warm cream, near-white */
+    --surface: 255 243 219; /* #FFF3DB light saffron parchment */
     --surface-raised: 255 255 255; /* pure white — cards lift off the cream */
-    --surface-sunken: 250 244 234;
+    --surface-sunken: 249 230 196;
     --surface-user: 246 237 224; /* the soft bubble behind the reader's words */
     /* A wash used behind onboarding + the opening story. Never behind body text. */
-    --wash-warm: 255 243 227;
-    --wash-deep: 253 232 205;
+    --wash-warm: 255 231 191;
+    --wash-deep: 249 205 141;
 
     --ink: 36 28 20; /* #241C14 warm near-black */
     --ink-muted: 105 91 77;
@@ -44,7 +44,7 @@
        look like the rest of the product, or it reads as another feature. */
     --care: 91 92 122;
 
-    --column: 46rem;
+    --column: 48rem;
 
     --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
     --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
@@ -142,6 +142,9 @@
   html[data-lang="hi"] body {
     font-family: theme("fontFamily.deva");
   }
+  html[data-lang="ta"] body { font-family: "Noto Serif Tamil", theme("fontFamily.sans"); }
+  html[data-lang="te"] body { font-family: "Noto Serif Telugu", theme("fontFamily.sans"); }
+  html[data-lang="ml"] body { font-family: "Noto Serif Malayalam", theme("fontFamily.sans"); }
 
   :focus-visible {
     outline: 2px solid rgb(var(--accent-ring));
@@ -189,7 +192,123 @@
 }
 
 @layer components {
-  /* ── Jevan's prose. Ink on the page: no bubble, no avatar, no card. ── */
+  .chat-shell {
+    --surface-user: 246 219 177;
+    isolation: isolate;
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse 72% 58% at 82% 18%, rgb(var(--wash-deep) / 0.34), transparent 74%),
+      rgb(var(--surface));
+  }
+  :root:not([data-theme="dark"]) .chat-shell {
+    --surface: 255 249 232;
+    --surface-raised: 255 253 246;
+    --surface-sunken: 255 238 204;
+    --surface-user: 255 226 181;
+    --wash-warm: 255 230 180;
+    --wash-deep: 255 207 123;
+  }
+  .chat-layout,
+  .chat-shell > nav {
+    position: relative;
+    z-index: 1;
+    transition: filter 220ms var(--ease-out);
+  }
+  .chat-shell > header {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+  }
+  body[data-header-menu-open="true"] .chat-shell > header {
+    z-index: 50;
+  }
+  body[data-header-menu-open="true"] .chat-layout,
+  body[data-header-menu-open="true"] main {
+    filter: blur(8px);
+    pointer-events: none;
+    user-select: none;
+  }
+  .menu-screen-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    background-color: rgb(var(--ink) / 0.38);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    animation: backdrop-fade-in 180ms var(--ease-out) both;
+  }
+  .header-overflow-menu {
+    background-color: rgb(var(--surface-raised));
+    box-shadow: 0 16px 40px -12px rgba(24, 18, 12, 0.32), 0 0 0 1px rgb(var(--rule-strong));
+  }
+  [data-theme="dark"] .header-overflow-menu {
+    box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.65), 0 0 0 1px rgb(var(--rule-strong));
+  }
+  .chat-main { min-width: 0; }
+  .chat-scroll { scrollbar-gutter: stable; }
+  .chat-assistant-message {
+    position: relative;
+    padding-top: 0.8rem;
+  }
+  .chat-assistant-message[data-current="true"] {
+    min-height:calc(100dvh - 12rem);
+    scroll-margin-block-start:1.5rem;
+  }
+  .chat-assistant-message::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1.5rem;
+    height: 1px;
+    background: rgb(var(--accent) / 0.62);
+  }
+  .chat-user-message {
+    color: rgb(var(--ink));
+    box-shadow: 0 10px 30px -22px rgb(102 50 10 / 0.42);
+  }
+  .verse-rail-shell { background: rgb(var(--surface-raised) / 0.46); }
+  .composer-dock { background: linear-gradient(to top, rgb(var(--surface)) 68%, transparent); }
+  .composer-box {
+    box-shadow: 0 16px 40px -26px rgb(89 43 9 / 0.5), 0 2px 8px -5px rgb(89 43 9 / 0.28);
+  }
+  .composer-box:focus-within {
+    box-shadow: 0 18px 44px -25px rgb(89 43 9 / 0.58), 0 0 0 3px rgb(var(--accent) / 0.1);
+  }
+  .rath-wheel {
+    position: fixed;
+    z-index: 0;
+    right: -9rem;
+    top: clamp(8.5rem, 25vh, 17rem);
+    width: clamp(15rem, 24vw, 22rem);
+    aspect-ratio: 1;
+    opacity: 0.34;
+    pointer-events: none;
+    filter: drop-shadow(-14px 18px 22px rgb(116 53 8 / 0.14));
+    mix-blend-mode: multiply;
+  }
+  .rath-wheel img {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  [data-theme="dark"] .rath-wheel { opacity:0.2; mix-blend-mode:screen; }
+  .chat-empty-state { position:relative; isolation:isolate; }
+  .chat-empty-state > :not(.krishna-outline) { position:relative; z-index:1; }
+  .krishna-outline {
+    position:absolute;
+    z-index:0;
+    right:-12rem;
+    bottom:-10rem;
+    width:clamp(19rem,29vw,27rem);
+    height:auto;
+    opacity:0.075;
+    pointer-events:none;
+    mix-blend-mode:multiply;
+  }
+  [data-theme="dark"] .krishna-outline { opacity:0.045; mix-blend-mode:screen; }
+
+  /* ── Jeewan's prose. Ink on the page: no bubble, no avatar, no card. ── */
   .prose-jevan {
     max-width: none;
     color: rgb(var(--ink));
@@ -230,7 +349,7 @@
     padding: 0.1em 0.35em;
     border-radius: 4px;
   }
-  /* A blockquote in Jevan's prose is scripture. Set it like scripture. */
+  /* A blockquote in Jeewan's prose is scripture. Set it like scripture. */
   .prose-jevan blockquote {
     font-family: theme("fontFamily.serif");
     font-size: 1.09em;
@@ -453,7 +572,7 @@
     background-color: rgb(var(--accent));
   }
 
-  /* The landing preview explains Jevan's retrieval model as a small paper
+  /* The landing preview explains Jeewan's retrieval model as a small paper
      sculpture: a question and a source sit behind the composed answer. */
   .living-scripture-hero {
     isolation: isolate;
@@ -620,6 +739,138 @@
   }
 }
 
+@layer components {
+  .language-picker {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.45rem;
+    border: 1px solid rgb(var(--rule-strong));
+    border-radius: 0.5rem;
+    padding-inline: 0.7rem;
+    color: rgb(var(--ink-muted));
+    background: rgb(var(--surface-raised) / 0.66);
+  }
+  .language-picker select {
+    max-width: 7.5rem;
+    cursor: pointer;
+    appearance: none;
+    background: transparent;
+    padding-right: 0.35rem;
+    font-size: 0.875rem;
+    color: inherit;
+    outline: none;
+  }
+  .language-picker option { color: #241c14; background: #fffaf0; }
+  .language-picker-compact { border-color: transparent; background: transparent; }
+
+  .speech-button {
+    display: inline-flex;
+    min-height: 2.5rem;
+    align-items: center;
+    gap: 0.45rem;
+    border-radius: 0.5rem;
+    padding-inline: 0.75rem;
+    color: rgb(var(--accent-deep));
+    background: rgb(var(--accent) / 0.1);
+    font-size: 0.82rem;
+    font-weight: 500;
+    transition: background-color var(--dur-fast) ease, transform var(--dur-fast) var(--ease-out);
+  }
+  .speech-button:disabled { cursor: wait; opacity: 0.72; }
+  .speech-button:active { transform: translateY(1px); }
+  .speech-control { display:flex; align-items:center; gap:0.65rem; flex-wrap:wrap; }
+  .speech-credit { color:rgb(var(--ink-faint)); font-size:0.7rem; text-underline-offset:3px; }
+
+  .hero-reimagined::before {
+    content: "";
+    position: absolute;
+    inset: 5rem -18vw 0 42%;
+    z-index: -1;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgb(var(--accent) / 0.19), rgb(var(--wash-deep) / 0.42) 35%, transparent 70%);
+    filter: blur(18px);
+  }
+  .hero-reimagined::after {
+    content: "धर्म · कर्म · योग";
+    position: absolute;
+    left: -3vw;
+    bottom: 3rem;
+    z-index: -1;
+    color: rgb(var(--accent-deep) / 0.055);
+    font-family: theme("fontFamily.deva");
+    font-size: clamp(4rem, 11vw, 10rem);
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .kurukshetra {
+    position: relative;
+    overflow: hidden;
+    border-radius: 2.4rem 2.4rem 8rem 2.4rem;
+    background: #b84913;
+    box-shadow: 0 40px 100px -48px rgb(92 34 10 / 0.78), 0 0 0 1px rgb(255 244 219 / 0.2) inset;
+    transform: rotate(1.2deg);
+    transition: transform 280ms var(--ease-in-out), box-shadow 280ms var(--ease-out);
+  }
+  .kurukshetra::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.12'/%3E%3C/svg%3E");
+    mix-blend-mode: soft-light;
+    opacity: 0.42;
+  }
+  .kurukshetra svg { display: block; width: 100%; height: auto; }
+  .kurukshetra figcaption {
+    position: absolute;
+    inset: auto 1.4rem 1.15rem;
+    z-index: 2;
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    color: rgb(255 247 229 / 0.72);
+    font-size: 0.64rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .hero-sun { animation: hero-breathe 5.5s var(--ease-in-out) infinite alternate; transform-origin: 538px 182px; }
+  .hero-clouds { animation: hero-drift 12s linear infinite alternate; }
+  .hero-banner { animation: hero-banner 4.4s var(--ease-in-out) infinite alternate; transform-origin: 370px 120px; }
+  .hero-figures { animation: hero-ride 2.8s var(--ease-in-out) infinite alternate; }
+  .hero-reins { animation: hero-reins 2.2s var(--ease-in-out) infinite alternate; transform-origin: 270px 400px; }
+  .hero-horses { animation: hero-ride 1.7s var(--ease-in-out) infinite alternate-reverse; }
+  .hero-wheel, .hero-spokes { transform-box: fill-box; transform-origin: center; animation: hero-wheel 10s linear infinite; }
+  .hero-dust { animation: hero-dust 4s var(--ease-in-out) infinite alternate; }
+  .hero-stars { animation: hero-breathe 3s var(--ease-in-out) infinite alternate-reverse; }
+
+  .hero-question-card {
+    position: absolute;
+    right: -1rem;
+    bottom: 2.4rem;
+    z-index: 3;
+    width: min(21rem, 72%);
+    border: 1px solid rgb(255 255 255 / 0.4);
+    border-radius: 1.1rem;
+    padding: 1rem 1.1rem;
+    color: #fffaf0;
+    background: rgb(76 25 8 / 0.72);
+    box-shadow: 0 18px 50px -24px rgb(45 12 2 / 0.9), 0 1px 0 rgb(255 255 255 / 0.16) inset;
+    backdrop-filter: blur(14px);
+  }
+  .hero-question-card > span { font-size: 0.62rem; letter-spacing: 0.16em; text-transform: uppercase; opacity: 0.62; }
+  .hero-question-card p { margin-top: 0.35rem; font-family: theme("fontFamily.serif"); font-size: clamp(0.86rem, 1.4vw, 1.05rem); line-height: 1.45; }
+  .hero-question-card button { margin-top: 0.65rem; display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.72rem; color: #ffc977; }
+}
+
+@keyframes hero-breathe { to { opacity: 0.72; transform: scale(1.04); } }
+@keyframes hero-drift { to { transform: translate3d(18px, 0, 0); } }
+@keyframes hero-banner { to { transform: rotate(1.4deg) translate3d(2px, 0, 0); } }
+@keyframes hero-ride { to { transform: translate3d(0, -3px, 0); } }
+@keyframes hero-reins { to { transform: rotate(-1.2deg); } }
+@keyframes hero-wheel { to { transform: rotate(360deg); } }
+@keyframes hero-dust { to { opacity: 0.2; transform: translate3d(-24px, 2px, 0) scale(1.08); } }
+
 @layer utilities {
   .text-balance {
     text-wrap: balance;
@@ -657,6 +908,11 @@
   .rule-draw[data-drawn="true"] {
     background-size: 100% 2px;
   }
+}
+
+@keyframes backdrop-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 @keyframes menu-in {
@@ -724,6 +980,19 @@
     font-size: 1rem;
     line-height: 1.65;
   }
+  .chat-shell {
+    background:
+      radial-gradient(ellipse 85% 36% at 105% 27%, rgb(var(--accent) / 0.13), transparent 72%),
+      rgb(var(--surface));
+  }
+  .rath-wheel {
+    right: -6.6rem;
+    top: 8.5rem;
+    width: 13rem;
+    opacity: 0.27;
+  }
+  .krishna-outline { display:none; }
+  .chat-assistant-message { padding-top: 0.7rem; }
   .living-scripture-field {
     inset: 26rem -5vw 0;
     height: calc(100% - 26rem);
@@ -738,6 +1007,8 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
+  .speech-button:hover { background-color: rgb(var(--accent) / 0.18); transform: translateY(-1px); }
+  .kurukshetra:hover { transform: rotate(0deg) translate3d(0, -4px, 0); box-shadow: 0 50px 110px -46px rgb(92 34 10 / 0.86), 0 0 0 1px rgb(255 244 219 / 0.28) inset; }
   .btn-primary:hover:not(:disabled) {
     transform: translateY(-1px);
   }
@@ -790,6 +1061,17 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .hero-sun,
+  .hero-clouds,
+  .hero-banner,
+  .hero-figures,
+  .hero-reins,
+  .hero-horses,
+  .hero-wheel,
+  .hero-spokes,
+  .hero-dust,
+  .hero-stars { animation: none !important; transform: none !important; }
+  .kurukshetra { transform: none !important; }
   .depth-stack,
   .living-scripture-field,
   .living-scripture-glyph,
@@ -806,6 +1088,13 @@
   .living-scripture-field[data-active="true"] .living-scripture-glyph {
     opacity: 0.07;
   }
+}
+
+@media (max-width: 639px) {
+  .kurukshetra { border-radius: 1.6rem 1.6rem 4.5rem 1.6rem; transform: none; }
+  .kurukshetra figcaption span:last-child { display: none; }
+  .hero-question-card { right: 0.7rem; bottom: 1.8rem; width: 78%; }
+  .language-picker-compact { padding-inline: 0.4rem; }
 }
 
 @media print {

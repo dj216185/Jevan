@@ -124,7 +124,7 @@ export function profileHasContent(p: UserProfile): boolean {
  * The eight cards, defined once so the client renders them and the server can
  * explain them without the two drifting.
  *
- * Each card names the PAYOFF — what visibly changes in Jevan's answers because
+ * Each card names the PAYOFF — what visibly changes in Jeewan's answers because
  * you told him. Eight questions is a lot to ask a stranger, so every card has to
  * earn itself; a card that cannot state its payoff should be cut, not shipped.
  */
@@ -155,7 +155,7 @@ export interface OnboardingCard {
   question: string;
   /** One line under the question. Sets the tone and lowers the stakes. */
   subtitle: string;
-  /** What changes in Jevan's answers because of this. Shown after answering. */
+  /** What changes in Jeewan's answers because of this. Shown after answering. */
   payoff: string;
   placeholder?: string;
   options?: OnboardingOption[];
@@ -167,7 +167,7 @@ export const ONBOARDING_CARDS: readonly OnboardingCard[] = [
   {
     field: "name",
     kind: "text",
-    question: "What should Jevan call you?",
+    question: "What should Jeewan call you?",
     subtitle: "Only used to talk to you. Skip it and he won't ask again.",
     payoff: "He'll speak to you, not at a screen.",
     placeholder: "Your name",
@@ -185,7 +185,7 @@ export const ONBOARDING_CARDS: readonly OnboardingCard[] = [
     kind: "longtext",
     question: "Is anything weighing on you right now?",
     subtitle:
-      "Only if you want to. Nothing you write here leaves your browser except to answer you — it's never stored on our side.",
+      "Only if you want to. You can describe the situation without sharing identifying or sensitive details.",
     payoff: "He'll hold it in mind without bringing it up unprompted.",
     placeholder: "A decision, a loss, a duty you didn't choose…",
     tender: true,

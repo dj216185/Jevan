@@ -1,13 +1,13 @@
-# Jevan
+# Jeewan
 
-A conversational web app for reading the Bhagavad Gita. **Jevan** is a warm, unhurried
+A conversational web app for reading the Bhagavad Gita. **Jeewan** is a warm, unhurried
 companion for the text — not a guru, not an oracle, not a chatbot. Every substantive claim
 he makes traces to a verse that was actually retrieved, cited inline as `2.47`.
 
 Two things make it more than a search box:
 
 - **The verse cards are on screen, animating in, while the prose is still streaming.** You never
-  wait for a finished answer to see what Jevan is reading.
+  wait for a finished answer to see what Jeewan is reading.
 - **He knows who he's talking to.** An eight-card onboarding collects your own context, and a
   memory panel shows you exactly what he remembers — editable and deletable, item by item.
 
@@ -251,7 +251,7 @@ Skippable from the first frame, shown exactly once, and never shown to someone a
 ## Onboarding, and what it's for
 
 Eight cards (`ONBOARDING_CARDS` in `packages/shared/src/profile.ts`), every one skippable, with an
-escape hatch on card one. Each card states its **payoff** — what visibly changes in Jevan's answers
+escape hatch on card one. Each card states its **payoff** — what visibly changes in Jeewan's answers
 because you told him — and shows it after you answer. That's the mechanism that keeps eight
 questions feeling like a conversation instead of a form.
 
@@ -293,6 +293,28 @@ you can't see or delete is a memory you didn't agree to.
 Memory persists across restarts only when `SHARE_STORE_DIR` is set (it gets a `memory/`
 subdirectory). Otherwise it's in-process and the panel says so.
 
+### Firebase account setup
+
+Account sessions support email/password and Google through Firebase Authentication. Fill the
+`VITE_FIREBASE_*` web configuration and one of the server credential options in `.env`, enable
+both providers in Firebase Authentication, and add the development and production hostnames under
+**Authentication → Settings → Authorized domains**. Both methods exchange a short-lived Firebase
+ID token for the same HTTP-only server session cookie; Firebase credentials are not persisted in
+browser storage.
+
+### ElevenLabs voice setup
+
+Add `ELEVENLABS_API_KEY` to the server `.env` file; never expose it through a
+`VITE_` variable. Jeewan defaults to the premade George voice from the ElevenLabs
+API quickstart and the multilingual `eleven_v3` model so English, Hindi, Tamil,
+Telugu, and Malayalam use the same voice control. Override
+`ELEVENLABS_VOICE_ID` or `ELEVENLABS_MODEL_ID` when needed.
+
+The current ElevenLabs free tier includes a limited monthly character allowance.
+Free-tier output requires ElevenLabs attribution and is non-commercial. When the
+key, quota, or provider is unavailable, the written answer continues to work and
+the voice control reports that playback is unavailable.
+
 ---
 
 ## Duty of care
@@ -300,7 +322,7 @@ The Gita opens with Arjuna in total despair, and its themes are death, duty and 
 Readers will bring real distress here.
 
 `safety.ts` runs **before** retrieval and can short-circuit it. On hopelessness, self-harm
-ideation or acute crisis, Jevan drops the scholarly register entirely, responds with plain human
+ideation or acute crisis, Jeewan drops the scholarly register entirely, responds with plain human
 warmth, and surfaces region-appropriate resources — **India: Tele-MANAS 14416, AASRA
 +91-9820466726**, plus an international fallback. This path bypasses retrieval completely: no
 verses, no citations, no rail. Answering that moment with a verse citation, as though it were a
@@ -360,11 +382,11 @@ Recorded honestly so nothing here is a surprise.
    `packages/shared` as the shared constant an ingestion pipeline would import.
 6. **No `dotenv` dependency.** `env.ts` contains a small `.env` parser instead, to keep the
    runtime dependency surface honest.
-7. **`RetrievalStrategy` gained `care`, and Jevan still never speaks as Krishna.** When the
+7. **`RetrievalStrategy` gained `care`, and Jeewan still never speaks as Krishna.** When the
    personalisation work went in, the option to have him answer in Krishna's first-person voice was
    considered and deliberately declined: the duty-of-care path and the "Shankara reads this
    differently" honesty both break if he impersonates a deity, and readers in crisis are exactly
-   who that path exists for. Krishna is the source; Jevan is the speaker.
+   who that path exists for. Krishna is the source; Jeewan is the speaker.
 8. **Onboarding is eight cards, which is more than a conversion-optimised flow would ask.** That
    was a deliberate call for depth over funnel. The mitigations are in the design, not the length:
    every card skippable, an escape hatch on card one, and a stated payoff per card.
@@ -379,7 +401,7 @@ losing the partial answer already on screen.
 | Condition                    | Behaviour                                                       |
 | ---------------------------- | --------------------------------------------------------------- |
 | Embedding provider down      | Silent fallback to local ONNX e5-small → `dense_web`. Noted in the debug panel only. |
-| Qdrant unreachable           | "Jevan cannot reach the library right now." + Retry.             |
+| Qdrant unreachable           | "Jeewan cannot reach the library right now." + Retry.             |
 | LLM rate limited (429)       | Inline retry preserving history, with the `retry-after` delay.   |
 | Stream drops                 | Auto-reattach via `Last-Event-ID` with a subtle "reconnecting" hint. |
 | Model cites an unretrieved ref | Chip stripped, flagged in the debug panel.                     |

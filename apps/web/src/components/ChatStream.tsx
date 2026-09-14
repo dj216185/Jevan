@@ -1,17 +1,17 @@
-import { useMemo, useRef } from "react";
+import { useLayoutEffect, useMemo, useRef } from "react";
 import { compareRefs } from "@jevan/shared";
 import { useJevan } from "../lib/store.js";
-import { useAutoscroll } from "../hooks/useAutoscroll.js";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion.js";
 import { useT } from "../i18n/index.js";
 import { Markdown } from "./Markdown.js";
 import { StageIndicator } from "./StageIndicator.js";
 import { VerseCard } from "./VerseCard.js";
+import { SpeechButton } from "./SpeechButton.js";
 
 /**
  * The message list.
  *
- * Jevan's text is ink on the page: no bubble, no card, no avatar. The reader's
+ * Jeewan's text is ink on the page: no bubble, no card, no avatar. The reader's
  * words get a soft bubble so the two voices are distinguishable without turning
  * the page into a chat client.
  */
@@ -19,20 +19,35 @@ export function ChatStream(): JSX.Element {
   const t = useT();
   const messages = useJevan((s) => s.messages);
   const phase = useJevan((s) => s.phase);
+  const currentTurnId = useJevan((s) => s.currentTurnId);
   const reduced = usePrefersReducedMotion();
 
   const lastContent = messages[messages.length - 1]?.content ?? "";
-  const { ref } = useAutoscroll<HTMLDivElement>([messages.length, lastContent]);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const activeAnswerRef = useRef<HTMLDivElement>(null);
+
+  // Anchor the beginning of each new answer once. Tokens then grow downward
+  // without dragging the reader to the bottom of the stream.
+  useLayoutEffect(() => {
+    if (currentTurnId === null) return;
+    const scroller = scrollRef.current;
+    const answer = activeAnswerRef.current;
+    if (scroller === null || answer === null) return;
+    scroller.scrollTo({
+      top: Math.max(0, answer.offsetTop - 24),
+      behavior: reduced ? "auto" : "smooth",
+    });
+  }, [currentTurnId, reduced]);
 
   return (
-    <div ref={ref} className="flex-1 overflow-y-auto" id="main-content">
-      <div className="column flex flex-col gap-7 px-4 pb-10 pt-6">
+    <div ref={scrollRef} className="chat-scroll flex-1 overflow-y-auto" id="main-content">
+      <div className="column flex flex-col gap-9 px-4 pb-10 pt-8 sm:px-6 sm:pt-10">
         {messages.map((m, i) => {
           const isLast = i === messages.length - 1;
           if (m.role === "user") {
             return (
-              <div key={m.id} className="flex justify-end">
-                <p className="max-w-[85%] rounded-2xl rounded-br-sm bg-[rgb(var(--surface-user))] px-4 py-2.5">
+              <div key={m.id} className="chat-user-row flex justify-end">
+                <p className="chat-user-message max-w-[88%] rounded-2xl rounded-br-sm bg-[rgb(var(--surface-user))] px-4 py-3 sm:max-w-[78%]">
                   {m.content}
                 </p>
               </div>
@@ -41,9 +56,18 @@ export function ChatStream(): JSX.Element {
 
           const knownRefs = new Set(m.verses.map((v) => v.ref));
           return (
-            <div key={m.id}>
+            <div
+              key={m.id}
+              ref={isLast ? activeAnswerRef : undefined}
+              className="chat-assistant-message"
+              data-current={isLast}
+              aria-busy={isLast && phase !== "idle"}
+            >
               <AssistantText content={m.content} knownRefs={knownRefs} animate={!reduced && isLast} />
               {isLast && m.content.length === 0 ? <StageIndicator /> : null}
+              {m.content.length > 0 && (!isLast || phase === "idle") ? (
+                <div className="mt-3"><SpeechButton text={m.content} /></div>
+              ) : null}
 
               {/* Below lg there is no rail, so the same cards render inline. */}
               {m.verses.length > 0 ? (

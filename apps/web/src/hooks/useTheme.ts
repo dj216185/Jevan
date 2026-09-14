@@ -11,12 +11,11 @@ function read(): { theme: Theme; explicit: boolean } {
   } catch {
     /* private mode */
   }
-  const dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-  return { theme: dark ? "dark" : "light", explicit: false };
+  return { theme: "light", explicit: false };
 }
 
 /** Must match --surface in index.css for each mode. */
-const CHROME_COLOR: Record<Theme, string> = { light: "#FFFCF6", dark: "#2B241E" };
+const CHROME_COLOR: Record<Theme, string> = { light: "#FFF3DB", dark: "#2B241E" };
 
 /**
  * Keep the mobile browser chrome in step with a MANUAL theme choice.
@@ -45,16 +44,6 @@ export function useTheme(): { theme: Theme; setTheme: (t: Theme) => void; toggle
     document.documentElement.dataset["theme"] = state.theme;
     syncChrome(state.theme);
   }, [state.theme]);
-
-  // Follow the OS only while the reader has never chosen explicitly.
-  useEffect(() => {
-    if (state.explicit) return;
-    const mq = window.matchMedia("(prefers-color-scheme: dark)");
-    const onChange = (e: MediaQueryListEvent): void =>
-      setState({ theme: e.matches ? "dark" : "light", explicit: false });
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
-  }, [state.explicit]);
 
   const setTheme = useCallback((theme: Theme) => {
     try {

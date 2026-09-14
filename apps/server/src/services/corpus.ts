@@ -198,7 +198,7 @@ const FALLBACK_BEAT_BODY: Record<string, string> = {
   speakers: "It is almost entirely one long exchange between two people.",
   arc: "No chapter here argues quite like the one before it.",
   turn: "It ends with him picking the bow back up.",
-  invite: "Ask Jevan anything about it — the numbers just aren't loading right now.",
+  invite: "Ask Jeewan anything about it — the numbers just aren't loading right now.",
 };
 
 function fallbackBeatBody(id: string): string {

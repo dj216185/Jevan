@@ -31,7 +31,7 @@ export function VerseDots({ story, mode }: Props): JSX.Element {
 
     // Viewbox in abstract units; the SVG scales to its container.
     const colGap = 9;
-    const rowGap = 4.6;
+    const rowGap = 2.8;
     const width = cols * colGap;
     const height = tallest * rowGap;
 
@@ -49,7 +49,8 @@ export function VerseDots({ story, mode }: Props): JSX.Element {
     let cursor = 0;
     chapters.forEach((chapter, ci) => {
       for (let v = 0; v < chapter.verses; v++) {
-        const ref = story.verseRefsOrdered[cursor] ?? `${chapter.chapter}.${v + 1}`;
+        const ref = story.verseRefsOrdered[cursor];
+        if (ref === undefined) { cursor += 1; continue; }
         const speakerIdx = story.verseSpeakerIdx[cursor] ?? -1;
         dots.push({
           key: ref,
@@ -98,8 +99,8 @@ export function VerseDots({ story, mode }: Props): JSX.Element {
         role="img"
         aria-label={
           mode === "scale"
-            ? `${story.totalVerses} verses arranged in ${layout.cols} columns, one column per chapter`
-            : `The same ${story.totalVerses} verses, coloured by who speaks them: ` +
+            ? `${Math.min(story.totalVerses, 700)} verses arranged in ${layout.cols} columns, one column per chapter`
+            : `The same ${Math.min(story.totalVerses, 700)} verses, coloured by who speaks them: ` +
               story.speakers.map((s) => `${s.speaker} ${s.verses}`).join(", ")
         }
       >
@@ -113,7 +114,7 @@ export function VerseDots({ story, mode }: Props): JSX.Element {
               key={d.key}
               cx={d.cx}
               cy={d.cy}
-              r={1.7}
+              r={1.05}
               fill={fill}
               style={{
                 opacity,

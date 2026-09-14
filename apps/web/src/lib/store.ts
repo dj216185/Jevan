@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { readJourney, writeJourney } from "./journey.js";
 import {
   emptyProfile,
   type AdviceResponse,
@@ -234,16 +235,16 @@ export const useJevan = create<JevanState>()((set, get) => ({
   memoryBusy: false,
   memoryError: null,
   memoryOpen: false,
-  onboardingOpen: false,
+  onboardingOpen: readJourney().stage === "onboarding",
   // Initialised from the durable flag rather than always true: a reader who
   // already watched the story on a prior visit should never see it again
   // unprompted. The App shell decides when onboarding follows it.
-  storyOpen: !hasSeenStory(),
+  storyOpen: readJourney().stage === "story" || !hasSeenStory(),
   // True only for a genuine first visit — nothing watched, nothing answered.
   // The App shell uses it to own the landing → story → onboarding sequence
   // instead of leaving a first-time reader stranded on the bare chat.
-  landingOpen: !hasSeenStory() && !hasOnboarded(),
-  entrySource: null,
+  landingOpen: !hasSeenStory() && !hasOnboarded() && readJourney().stage === "complete",
+  entrySource: readJourney().stage === "complete" ? null : "first",
 
   // Browser-held preference, exactly like the theme. The pre-paint script in
   // index.html already set <html lang>, so there is no flash of English copy.
@@ -513,7 +514,7 @@ export const useJevan = create<JevanState>()((set, get) => ({
       const profile = { ...s.profile, [key]: value };
       // Persisted on every field, not just on completion: a reader who
       // abandons onboarding halfway (closes the tab on card 3) keeps whatever
-      // they already told Jevan rather than losing it to an unsaved draft.
+      // they already told Jeewan rather than losing it to an unsaved draft.
       saveProfile(profile);
       return { profile };
     }),
@@ -541,6 +542,7 @@ export const useJevan = create<JevanState>()((set, get) => ({
 
   completeOnboarding: (skipped) =>
     set((s) => {
+      writeJourney({ stage: "complete", page: 0 });
       const profile: UserProfile = { ...s.profile, completedAt: Date.now(), skipped };
       saveProfile(profile);
       // First sign-up always runs onboarding; push the result to the account so
@@ -557,18 +559,22 @@ export const useJevan = create<JevanState>()((set, get) => ({
       return { profile, onboardingOpen: false, landingOpen: false, entrySource: null };
     }),
 
-  openOnboarding: () => set({ onboardingOpen: true }),
+  openOnboarding: () => {
+    writeJourney({ stage: "onboarding", page: 0 });
+    set({ onboardingOpen: true, storyOpen: false, landingOpen: false });
+  },
   setMemoryOpen: (v) => set({ memoryOpen: v }),
 
   setStoryOpen: (v) => {
     // Marked seen the moment the story CLOSES, not when it opens, so a reload
     // mid-story still shows it again rather than counting a story nobody
     // actually watched.
-    if (!v) markStorySeen();
+    if (!v) { markStorySeen(); writeJourney({ stage: "complete", page: 0 }); }
     set({ storyOpen: v });
   },
 
   startJourney: () => {
+    writeJourney({ stage: "story", page: 0 });
     // The first-run journey's front door: leave the marketing page and step
     // into the opening story, which hands off into the eight questions. Used
     // by the landing page's "Begin reading" and by a fresh registration from
@@ -578,6 +584,7 @@ export const useJevan = create<JevanState>()((set, get) => ({
   },
 
   replayStory: () => {
+    writeJourney({ stage: "story", page: 0 });
     // A deliberate replay from the account page: the story is the destination,
     // so finishing it lands back on the account page rather than onboarding.
     set({ storyOpen: true, landingOpen: false, entrySource: "replay", onboardingOpen: false });
@@ -665,7 +672,7 @@ export const useJevan = create<JevanState>()((set, get) => ({
   },
 
   restartOnboarding: async () => {
-    // The whole point: wipe everything Jevan knows, then run the eight cards
+    // The whole point: wipe everything Jeewan knows, then run the eight cards
     // again from a blank slate. The anonymous userId survives (that is what
     // keeps the next memory from colliding with nothing), exactly as forgetAll
     // already intends — but unlike forgetAll, this deliberately reopens the
@@ -688,7 +695,7 @@ export const useJevan = create<JevanState>()((set, get) => ({
       const result = await getAdvice({ profile, focus, language: lang });
       set({ advice: { loading: false, result, error: null } });
     } catch (err) {
-      const message = err instanceof Error ? err.message : "Jevan could not give advice just now.";
+      const message = err instanceof Error ? err.message : "Jeewan could not give advice just now.";
       set((s) => ({ advice: { ...s.advice, loading: false, error: message } }));
     }
   },

@@ -44,6 +44,7 @@ import {
   subscribe,
 } from "../services/turnBuffer.js";
 import { consumeQuestion } from "../services/access.js";
+import { redactSecrets } from "../lib/redact.js";
 
 /* ══════════════════════════════════════════════════════════════════════════
    POST /api/chat  — the answer stream
@@ -171,18 +172,18 @@ const RECOVERABLE: Record<ErrorCode, boolean> = {
 };
 
 const USER_MESSAGE: Record<ErrorCode, string> = {
-  EMBED_FAILED: "Jevan could not read your question just now. Please try again.",
+  EMBED_FAILED: "Jeewan could not read your question just now. Please try again.",
   QDRANT_UNREACHABLE: "The verse library is unreachable at the moment. Please try again.",
-  LLM_RATE_LIMITED: "Jevan has hit the model provider's rate limit. Please try again shortly.",
-  LLM_FAILED: "Jevan lost the thread while answering. Please try again.",
-  LLM_UNCONFIGURED: "No language model is configured on this server, so Jevan cannot answer.",
-  RATE_LIMITED: "That is more questions than Jevan can take at once. Please slow down a little.",
+  LLM_RATE_LIMITED: "Jeewan has hit the model provider's rate limit. Please try again shortly.",
+  LLM_FAILED: "Jeewan lost the thread while answering. Please try again.",
+  LLM_UNCONFIGURED: "No language model is configured on this server, so Jeewan cannot answer.",
+  RATE_LIMITED: "That is more questions than Jeewan can take at once. Please slow down a little.",
   SIGN_IN_REQUIRED: "Your two-question preview is complete. Sign in to continue.",
   ACCOUNT_TRIAL_LIMIT_REACHED: "This initial version has a three-question account limit. Enter a referral code to continue, or watch for higher limits in future plans.",
   BAD_REQUEST: "That request could not be understood.",
   TURN_NOT_FOUND: "That answer is no longer available to resume.",
   STREAM_ABORTED: "The answer was cancelled.",
-  INTERNAL: "Something went wrong on Jevan's side. Please try again.",
+  INTERNAL: "Something went wrong on Jeewan's side. Please try again.",
 };
 
 interface ClassifiedError {
@@ -200,7 +201,7 @@ function classifyError(err: unknown, fallback: ErrorCode): ClassifiedError {
     const seconds = Math.max(1, Math.ceil(err.retryAfterMs / 1000));
     return {
       code: "LLM_RATE_LIMITED",
-      message: `Jevan has hit the model provider's rate limit. Please try again in about ${seconds}s.`,
+      message: `Jeewan has hit the model provider's rate limit. Please try again in about ${seconds}s.`,
       recoverable: true,
     };
   }
@@ -240,7 +241,8 @@ function isAbortError(err: unknown): boolean {
 }
 
 function describe(err: unknown): string {
-  return err instanceof Error ? `${err.name}: ${err.message}` : String(err);
+  const raw = err instanceof Error ? `${err.name}: ${err.message}` : String(err);
+  return redactSecrets(raw);
 }
 
 function zeroUsage(model: string): LlmUsage {
@@ -574,7 +576,7 @@ export const chatRoutes = new Hono()
         // Non-negotiable ordering. The verse rail must already be on screen,
         // animating in, while the prose is still arriving: a citation chip in
         // the first sentence has to have a card to link to, and nobody should
-        // wait for a finished answer to see what Jevan is reading. Everything
+        // wait for a finished answer to see what Jeewan is reading. Everything
         // between here and the first delta is therefore kept to cached work.
         emit({
           type: "sources",

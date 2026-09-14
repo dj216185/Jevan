@@ -4,6 +4,7 @@ import { App } from "./App.js";
 import { t } from "./i18n/index.js";
 import { useJevan } from "./lib/store.js";
 import "./index.css";
+import "./styles/manuscript.css";
 
 /**
  * A crash must never be a blank white screen — that is the one failure mode with
@@ -17,7 +18,7 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean
   }
 
   override componentDidCatch(error: Error, info: ErrorInfo): void {
-    console.error("Jevan crashed", error, info.componentStack);
+    console.error("Jeewan crashed", error, info.componentStack);
   }
 
   override render(): ReactNode {

@@ -1,4 +1,5 @@
 import { env } from "./env.js";
+import { redactSecrets } from "./lib/redact.js";
 
 /** Structured logger. Human-readable in dev, JSON in prod, secret-redacting always. */
 
@@ -14,17 +15,6 @@ type Level = "debug" | "info" | "warn" | "error";
 const ORDER: Record<Level, number> = { debug: 10, info: 20, warn: 30, error: 40 };
 const MIN = ORDER[env.LOG_LEVEL];
 
-const SECRET_KEY = /key|token|secret|authorization|password|apikey/i;
-
-/** Redact by key name, not by value, so a rotated key shape cannot leak. */
-function redact(fields: Record<string, unknown>): Record<string, unknown> {
-  const out: Record<string, unknown> = {};
-  for (const [k, v] of Object.entries(fields)) {
-    out[k] = SECRET_KEY.test(k) ? "[redacted]" : v;
-  }
-  return out;
-}
-
 function fmtDev(level: Level, msg: string, fields: Record<string, unknown>): string {
   const keys = Object.keys(fields);
   if (keys.length === 0) return `${level.padEnd(5)} ${msg}`;
@@ -35,9 +25,10 @@ function fmtDev(level: Level, msg: string, fields: Record<string, unknown>): str
 }
 
 function make(bindings: Record<string, unknown>): Logger {
-  const emit = (level: Level, msg: string, fields?: Record<string, unknown>): void => {
+  const emit = (level: Level, rawMsg: string, fields?: Record<string, unknown>): void => {
     if (ORDER[level] < MIN) return;
-    const merged = redact({ ...bindings, ...(fields ?? {}) });
+    const msg = redactSecrets(rawMsg);
+    const merged = redactSecrets({ ...bindings, ...(fields ?? {}) }) as Record<string, unknown>;
     const line =
       env.NODE_ENV === "production"
         ? JSON.stringify({ level, msg, time: new Date().toISOString(), ...merged })

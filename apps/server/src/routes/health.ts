@@ -24,7 +24,7 @@ export const healthRoutes = new Hono().get("/", (c) => {
 
   if (!qdrant.reachable) {
     warnings.push(
-      `Qdrant is unreachable at ${env.QDRANT_URL}. Jevan cannot read the library, so every ` +
+      `Qdrant is unreachable at ${env.QDRANT_URL}. Jeewan cannot read the library, so every ` +
         `question will fail. ${qdrant.lastError ?? ""}`.trim(),
     );
   }
@@ -73,7 +73,7 @@ export const healthRoutes = new Hono().get("/", (c) => {
           ? "ANTHROPIC_API_KEY"
           : "REWIND_API_KEY";
     warnings.push(
-      `No LLM key configured for provider "${llm.provider}". Retrieval works but Jevan cannot ` +
+      `No LLM key configured for provider "${llm.provider}". Retrieval works but Jeewan cannot ` +
         `answer. Set ${keyName} in .env (see .env.example).`,
     );
   }

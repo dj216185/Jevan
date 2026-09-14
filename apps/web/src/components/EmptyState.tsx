@@ -14,7 +14,8 @@ export function EmptyState(): JSX.Element {
   const hints: readonly string[] = [t("empty.hint1"), t("empty.hint2"), t("empty.hint3"), t("empty.hint4")];
 
   return (
-    <div className="column flex flex-1 flex-col justify-start px-4 pb-28 pt-8 sm:justify-center sm:py-12">
+    <div className="chat-empty-state column flex flex-1 flex-col justify-start px-4 pb-28 pt-8 sm:justify-center sm:py-12">
+      <img className="krishna-outline" src="/art/chat/krishna-outline.webp" alt="" width="520" height="780" aria-hidden="true" />
       <h1 className="max-w-[16ch] text-balance font-serif text-[clamp(2rem,7vw,3.25rem)] leading-[1.05] tracking-[-0.03em] text-[rgb(var(--ink))]">{t("empty.title")}</h1>
       <p className="mt-4 max-w-[35rem] text-pretty text-[rgb(var(--ink-muted))]">
         {t("empty.subtitle")}

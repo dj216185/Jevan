@@ -8,7 +8,7 @@ import { STRINGS, type I18nKey } from "./strings.js";
  * in another language is already a compile error, so the fallback is defensive.
  */
 export function t(lang: Language, key: I18nKey, vars?: Record<string, string>): string {
-  let s: string = STRINGS[lang][key] ?? STRINGS.en[key];
+  let s: string = STRINGS[lang][key] ?? STRINGS.en[key] ?? key;
   if (vars !== undefined) {
     for (const [k, v] of Object.entries(vars)) {
       s = s.replaceAll(`{${k}}`, v);

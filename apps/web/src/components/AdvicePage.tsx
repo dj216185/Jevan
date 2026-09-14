@@ -4,13 +4,15 @@ import { useT } from "../i18n/index.js";
 import { useJevan } from "../lib/store.js";
 import { useTheme } from "../hooks/useTheme.js";
 import { VerseCard } from "./VerseCard.js";
+import { SpeechButton } from "./SpeechButton.js";
+import { LanguagePicker } from "./LanguagePicker.js";
 
 /**
  * /advice — a full page, not a slide-over.
  *
  * The Advice section lives at its own route so a reader can open it in a new
  * tab and keep their conversation underneath. It opens with a conversational,
- * first-person greeting that uses the reader's name and what they told Jevan,
+ * first-person greeting that uses the reader's name and what they told Jeewan,
  * then asks what they want advice about.
  *
  * The background is a warm "dawn" wash — layered gradients in the app's own
@@ -18,7 +20,7 @@ import { VerseCard } from "./VerseCard.js";
  * reads as light and positive without depending on any external image asset.
  */
 
-/** Pick the right greeting for the time of day, in Jevan's voice. */
+/** Pick the right greeting for the time of day, in Jeewan's voice. */
 function greeting(name: string, localized: string): string {
   if (localized.length > 0) return localized;
   const hour = new Date().getHours();
@@ -95,14 +97,17 @@ export function AdvicePage(): JSX.Element {
       <div className="mx-auto flex min-h-dvh w-full max-w-[46rem] flex-col px-5 py-10 sm:px-8">
         <header className="flex min-h-16 items-center justify-between">
           <a href="/" className="inline-flex min-h-11 items-center font-serif text-[1.2rem] text-[rgb(var(--ink))] hover:text-[rgb(var(--accent-deep))]">
-            Jevan
+            {t("brand.name")}
           </a>
-          <a
-            href="/"
-            className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm text-[rgb(var(--ink-muted))] hover:text-[rgb(var(--ink))]"
-          >
-            {t("advice.back")}
-          </a>
+          <div className="flex items-center gap-2">
+            <LanguagePicker compact />
+            <a
+              href="/"
+              className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm text-[rgb(var(--ink-muted))] hover:text-[rgb(var(--ink))]"
+            >
+              {t("advice.back")}
+            </a>
+          </div>
         </header>
 
         <main className="flex flex-1 flex-col justify-center py-8 sm:py-12">
@@ -192,6 +197,9 @@ export function AdvicePage(): JSX.Element {
                   <div className="rounded-2xl border border-[rgb(var(--rule))] bg-[rgb(var(--surface-raised)/0.9)] p-6 shadow-card backdrop-blur-sm sm:p-8">
                     <div className="prose-jevan whitespace-pre-wrap text-[1.05rem] leading-relaxed">
                       {result.advice}
+                    </div>
+                    <div className="mt-5 border-t border-[rgb(var(--rule))] pt-4">
+                      <SpeechButton text={result.advice} />
                     </div>
                   </div>
 

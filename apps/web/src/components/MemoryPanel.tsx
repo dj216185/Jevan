@@ -125,7 +125,7 @@ export function MemoryPanel(): JSX.Element | null {
         <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-[rgb(var(--rule))] sm:hidden" aria-hidden="true" />
         <header className="sticky top-0 z-10 mb-5 flex items-center justify-between gap-3 bg-[rgb(var(--surface)/0.94)] py-2 backdrop-blur-md">
           <div>
-            <p className="mb-1 text-[0.65rem] uppercase tracking-[0.18em] text-[rgb(var(--accent-deep))]">Jevan</p>
+            <p className="mb-1 text-[0.65rem] tracking-[0.12em] text-[rgb(var(--accent-deep))]">{t("brand.name")}</p>
             <h2 className="font-serif text-[1.35rem] text-[rgb(var(--ink))]">{t("memory.title")}</h2>
           </div>
           <button type="button" onClick={() => setOpen(false)} className="btn-quiet min-h-11 px-3">
