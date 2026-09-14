@@ -1,8 +1,8 @@
-import { app } from "../apps/server/src/app.js";
-import { corpusBoot } from "../apps/server/src/services/corpus.js";
-import { warmEmbedders } from "../apps/server/src/services/embed.js";
-import { firebaseBoot } from "../apps/server/src/services/firebase.js";
-import { qdrantBoot } from "../apps/server/src/services/qdrant.js";
+import { app } from "../apps/server/dist/app.js";
+import { corpusBoot } from "../apps/server/dist/services/corpus.js";
+import { warmEmbedders } from "../apps/server/dist/services/embed.js";
+import { firebaseBoot } from "../apps/server/dist/services/firebase.js";
+import { qdrantBoot } from "../apps/server/dist/services/qdrant.js";
 
 // A long-lived Node process runs these before it starts listening. Vercel does
 // not execute the server entry point, so each warm function instance performs
